@@ -24,7 +24,8 @@
 - 2026-12-26：依最新 `webapp-kit` 規範（`AGENTS.md`、`design.md`、`languages.md`、`publishing.md`、`docs/TASTE.md`）建置 `uk-flight-uk261`，保留 `.webapp-kit` 與 `docs/WEBAPP-RULES.md`。
 
 ## 共用 webApps.html 與 GitHub 公開 webApps 目錄各自的登記及驗收狀態
-- 待本輪發布與投遞完成後補齊實測狀態（見下方「專案狀態／已測項目」）。
+- **Local 測試清單**：已執行 `node tools/catalog.mjs --add uk-flight-uk261 "UK261 Flight Claim Letter"` 登記；執行 `node tools/catalog.mjs --refresh` 時因本機連線 `peterkuo.github.io:443` 逾時（`UND_ERR_CONNECT_TIMEOUT`）未能完成線上差異刷新，待網路可連通 `github.io` 時再補跑刷新。
+- **GitHub 公開目錄（`webApps` 投遞佇列）**：已透過 `node tools/publish-app.mjs uk-flight-uk261 --publish --queue`（並於文件更新後以 `--sync --queue` 同步最新 commit）原子投遞至 `directory_queue`（`id: 185`），待 `webApps` 專屬窗口執行 `flush` 合併收錄；公開清單應標記為 **(A) 類硬地區限定、`data-region="GB"`** 與 **`Beta`** 標籤。
 
 ## 本機預覽、測試、建置及發布指令
 ```powershell
@@ -36,9 +37,10 @@ node C:\projects\webApp\webapp-kit\tools\publish-app.mjs uk-flight-uk261 --publi
 ```
 
 ## GitHub 儲存庫、分支、Pages 來源、正式網址
-- 儲存庫：`peterkuo/uk-flight-uk261`（Public，`main` 分支根目錄）
+- 儲存庫：`https://github.com/peterkuo/uk-flight-uk261`（Public，`main` 分支根目錄）
 - 正式網址：`https://peterkuo.github.io/uk-flight-uk261/`
-- 公開清單地區標記：`(A)` 類硬地區限定、`data-region="GB"`
+- Pages 部署查證：首次推送 commit `f8338991d14d4a9a4658def990c08ff67a01f8af` 已由 GitHub API 確認 `pages/builds/latest` `status: "built"`、`deployments/8855491990/statuses` `state: "success"`（`https_enforced: true`）。因本機執行環境對 `peterkuo.github.io:443` 連線逾時，實際 HTTP GET 線上首頁畫面待外部／實機瀏覽器開站複驗。
+- 公開清單地區標記：`(A)` 類硬地區限定、`data-region="GB"`、`v001 · Beta`
 
 ## 已測項目與結果、實機待測項目
 - `node tools/prepare-preview.mjs`：PASS（`Preview v001`，已產生並比對 `offline.html`）。
@@ -46,8 +48,7 @@ node C:\projects\webApp\webapp-kit\tools\publish-app.mjs uk-flight-uk261 --publi
 - `node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs uk-flight-uk261`：PASS（0 error, 0 warn）。
 - `node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs uk-flight-uk261`：PASS（5/5 gates：clean-load、corrupt-storage、3 viewports overflow、offline-mode、rapid-clicks）。
 - Headless Edge CDP 端對端驗證：PASS（`1280x800` 桌機與 `390x844` 手機無溢位、全控件 `elementFromPoint` 無遮擋、手機按鈕 ≥ 44×44px；Example/EU261/50% 3–4h/Cancellation/Reset+Undo/`localStorage` 還原/`?` 說明視窗/`file://offline.html` 全數通過）。
-- `node tools/catalog.mjs --add uk-flight-uk261 "UK261 Flight Claim Letter"`：已登記 Local 測試清單。
-- 實機待測：iPhone Safari / Android Chrome 加入主畫面後圖示名稱與離線獨立開啟實測。
+- 實機待測：外部瀏覽器開啟 `https://peterkuo.github.io/uk-flight-uk261/` 線上驗證、iPhone Safari / Android Chrome 加入主畫面後圖示名稱與離線獨立開啟實測。
 
 ## 已知限制與下一步
 - Beta 期僅提供 `en-GB` 單語介面；轉正前須補齊 18 語系 UI 並通過 Persona QA。
