@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="UK261 Flight Claim Letter — Calculate exact UK261 / EU261 flight delay &amp; cancellation compensation (£220/£350/£520) and generate a formal airline claim letter offline without 35% agency fees.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="UK261 Flight Claim Letter (UK)">
+  <meta property="og:description" content="Check exact UK261 / EU261 statutory flight compensation (£220 / £350 / £520) and draft a formal airline claim letter offline in seconds — keep 100% of your payout.">
+  <title>UK261 Flight Claim Letter</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./claim-engine.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <strong dir="ltr">UK261 Claim</strong>
+        <span class="region-badge" title="United Kingdom (GB) statutory rules" dir="ltr">GB</span>
+        <small id="version" dir="ltr"></small>
+      </div>
+      <div class="top-actions">
+        <button id="exampleBtn" type="button" class="btn-ghost">Example</button>
+        <button id="help" type="button" aria-label="Help &amp; Legal Info" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="payout-banner" aria-live="polite">
+      <div class="payout-main">
+        <div class="payout-label-row">
+          <span class="eyebrow" id="payoutEyebrow">Estimated Statutory Entitlement</span>
+          <span class="basis-pill" id="legalBasis">UK261 Art. 7(1)(c)</span>
+        </div>
+        <div class="payout-figures">
+          <output id="payoutTotal" dir="ltr">£520</output>
+          <span class="payout-sub" id="payoutSub">1 passenger × £520</span>
+        </div>
+        <p class="agency-note" id="agencyNote">Save ~£182 vs a 35% claim agency — keep 100%.</p>
+      </div>
+      <p class="status-note" id="statusSummary">Arrival delay of 4+ hours qualifies for full UK261 statutory compensation.</p>
+      <p class="disclaimer-line">Reference only — based on retained UK261 (SI 2019/278) &amp; Regulation (EC) 261/2004. Not formal legal advice.</p>
+    </section>
+
+    <div class="workspace">
+      <section class="card" aria-labelledby="calcHeading">
+        <div class="card-head">
+          <h1 id="calcHeading">1. Flight &amp; Delay Check</h1>
+          <button id="resetBtn" type="button" class="btn-ghost">Reset</button>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">Law &amp; Currency</span>
+          <div class="seg" role="group" aria-label="Law and currency">
+            <button type="button" class="seg-btn active" data-group="regime" data-val="uk261">UK261 (£ GBP)</button>
+            <button type="button" class="seg-btn" data-group="regime" data-val="eu261">EU261 (€ EUR)</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="scopeSelect">Route &amp; Carrier Scope</label>
+          <select id="scopeSelect">
+            <option value="depart_covered">Departing UK / EU airport (any airline)</option>
+            <option value="arrive_covered_carrier">Arriving in UK / EU on a UK or EU airline</option>
+            <option value="arrive_non_covered">Arriving in UK / EU on a non-UK/non-EU airline</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">Disruption Type</span>
+          <div class="seg" role="group" aria-label="Disruption type">
+            <button type="button" class="seg-btn active" data-group="disruption" data-val="delay">Flight Delay</button>
+            <button type="button" class="seg-btn" data-group="disruption" data-val="cancel">Cancellation</button>
+          </div>
+        </div>
+
+        <div class="field-group" id="delayGroup">
+          <span class="field-label">Arrival Delay at Final Destination</span>
+          <div class="seg seg-3" role="group" aria-label="Arrival delay">
+            <button type="button" class="seg-btn" data-group="delayBand" data-val="under3">&lt; 3 hrs</button>
+            <button type="button" class="seg-btn" data-group="delayBand" data-val="3to4">3 – 4 hrs</button>
+            <button type="button" class="seg-btn active" data-group="delayBand" data-val="4plus">4+ hrs</button>
+          </div>
+        </div>
+
+        <div id="cancelGroup" hidden>
+          <div class="field-group">
+            <span class="field-label">Notice Given Before Departure</span>
+            <div class="seg seg-3" role="group" aria-label="Cancellation notice">
+              <button type="button" class="seg-btn active" data-group="cancelNotice" data-val="under7">&lt; 7 days</button>
+              <button type="button" class="seg-btn" data-group="cancelNotice" data-val="7to13">7 – 13 days</button>
+              <button type="button" class="seg-btn" data-group="cancelNotice" data-val="14plus">14+ days</button>
+            </div>
+          </div>
+          <div class="field-group" id="rerouteGroup">
+            <span class="field-label">Rerouted Arrival Timing</span>
+            <div class="seg seg-3" role="group" aria-label="Rerouting outcome">
+              <button type="button" class="seg-btn active" data-group="cancelReroute" data-val="full">4+ hrs / None</button>
+              <button type="button" class="seg-btn" data-group="cancelReroute" data-val="half">50% Window</button>
+              <button type="button" class="seg-btn" data-group="cancelReroute" data-val="exempt">Exempt Window</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <div class="label-between">
+            <span class="field-label">Flight Distance</span>
+            <span class="calc-km" id="kmReadout" dir="ltr"></span>
+          </div>
+          <div class="seg seg-3" role="group" aria-label="Flight distance band">
+            <button type="button" class="seg-btn" data-group="distanceBand" data-val="short">≤ 1,500 km</button>
+            <button type="button" class="seg-btn" data-group="distanceBand" data-val="medium">1,500–3,500</button>
+            <button type="button" class="seg-btn active" data-group="distanceBand" data-val="long">&gt; 3,500 km</button>
+          </div>
+          <div class="iata-row">
+            <input id="fromAirport" type="text" list="airportList" maxlength="3" placeholder="From (e.g. LHR)" aria-label="Departure airport IATA code" autocomplete="off">
+            <span class="iata-arrow" aria-hidden="true">→</span>
+            <input id="toAirport" type="text" list="airportList" maxlength="3" placeholder="To (e.g. JFK)" aria-label="Arrival airport IATA code" autocomplete="off">
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="field-group">
+            <span class="field-label">Passengers</span>
+            <div class="stepper">
+              <button id="paxMinus" type="button" aria-label="Decrease passengers">−</button>
+              <output id="paxValue" dir="ltr">1</output>
+              <button id="paxPlus" type="button" aria-label="Increase passengers">+</button>
+            </div>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="reasonSelect">Stated Cause</label>
+            <select id="reasonSelect">
+              <option value="airline">Technical / Crew / Airline</option>
+              <option value="unknown">Reason not given</option>
+              <option value="extraordinary">Weather / ATC / Security</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="letterHeading">
+        <div class="card-head">
+          <h2 id="letterHeading">2. Formal Claim Letter</h2>
+          <button id="shareBtn" type="button" class="btn-ghost" title="Copy anonymous estimate link">Share</button>
+        </div>
+
+        <div class="form-grid">
+          <div class="field-group">
+            <label class="field-label" for="airlineInput">Airline</label>
+            <input id="airlineInput" type="text" list="airlineList" placeholder="e.g. British Airways">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="flightInput">Flight Number</label>
+            <input id="flightInput" type="text" placeholder="e.g. BA117">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="dateInput">Flight Date</label>
+            <input id="dateInput" type="date">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="pnrInput">Booking Ref (PNR)</label>
+            <input id="pnrInput" type="text" placeholder="e.g. XK7P9Q">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="passengerInput">Passenger Name(s)</label>
+            <input id="passengerInput" type="text" placeholder="e.g. Alex Taylor">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="contactInput">Reply Email / Address</label>
+            <input id="contactInput" type="text" placeholder="e.g. alex@example.co.uk">
+          </div>
+          <div class="field-group span-2">
+            <label class="field-label" for="routeInput">Route Description</label>
+            <input id="routeInput" type="text" placeholder="e.g. London Heathrow (LHR) to New York (JFK)">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="schedInput">Scheduled Arrival (optional)</label>
+            <input id="schedInput" type="text" placeholder="e.g. 14:20">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="actualInput">Actual Arrival (optional)</label>
+            <input id="actualInput" type="text" placeholder="e.g. 19:05">
+          </div>
+        </div>
+
+        <div class="letter-box">
+          <pre id="letterPreview" tabindex="0" aria-label="Generated airline claim letter"></pre>
+        </div>
+
+        <div class="action-bar">
+          <button id="copyBtn" type="button" class="btn-primary">Copy Claim Letter</button>
+          <button id="downloadTxtBtn" type="button" class="btn-secondary">Download .txt</button>
+        </div>
+      </section>
+    </div>
+
+    <datalist id="airportList"></datalist>
+    <datalist id="airlineList"></datalist>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Legal Info</h2>
+      <button id="close" type="button" aria-label="Close" onclick="this.closest('dialog').close()">×</button>
+    </form>
+
+    <section class="help-section">
+      <h3>Applicable Region &amp; Law (GB)</h3>
+      <p>Designed for <strong>United Kingdom (GB)</strong> air passenger claims under <strong>UK261</strong> (Regulation (EC) No 261/2004 as retained by SI 2019/278), with an optional <strong>EU261 (€)</strong> switch. You have up to <strong>6 years</strong> to claim in England, Wales and Northern Ireland (<strong>5 years</strong> in Scotland).</p>
+      <p><strong>Disclaimer:</strong> Figures and draft letters are for local reference only and do not constitute formal legal advice.</p>
+    </section>
+
+    <section class="help-section">
+      <h3>Statutory Payout Bands</h3>
+      <p><strong>≤ 1,500 km:</strong> £220 (€250) · <strong>1,500–3,500 km (or &gt;1,500 km intra-UK/EEA):</strong> £350 (€400) · <strong>&gt; 3,500 km:</strong> £520 (€600), reduced by 50% (£260) for arrival delays between 3 and 4 hours.</p>
+      <p>Under <strong>Jet2 v Huzar</strong> and <strong>Lipton v BA CityFlyer [2024] UKSC 24</strong>, routine technical faults and airline crew sickness are generally <strong>not</strong> extraordinary circumstances.</p>
+    </section>
+
+    <section class="help-section">
+      <h3>If the Airline Rejects Your Claim</h3>
+      <p>You do not need a 35% claim agency. Ask for a final "deadlock" response, then escalate free of charge to a <strong>UK CAA-approved ADR scheme</strong> (such as CEDR or AviationADR), or file directly via <strong>Money Claim Online (MCOL)</strong>.</p>
+    </section>
+
+    <section class="help-section">
+      <h3>Privacy &amp; Offline</h3>
+      <p>Everything runs <strong>100% locally in your browser</strong>. Your name, booking reference, and flight details are never uploaded and are excluded when using the <strong>Share</strong> link.</p>
+    </section>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="uk-flight-uk261.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=uk-flight-uk261&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="toastUndo" type="button" hidden>Undo</button>
+  </div>
+</body>
+</html>

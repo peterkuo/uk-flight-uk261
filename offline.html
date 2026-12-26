@@ -1,0 +1,1756 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="UK261 Flight Claim Letter — Calculate exact UK261 / EU261 flight delay &amp; cancellation compensation (£220/£350/£520) and generate a formal airline claim letter offline without 35% agency fees.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="UK261 Flight Claim Letter (UK)">
+  <meta property="og:description" content="Check exact UK261 / EU261 statutory flight compensation (£220 / £350 / £520) and draft a formal airline claim letter offline in seconds — keep 100% of your payout.">
+  <title>UK261 Flight Claim Letter</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --surface-alt: #efece2;
+  --ink: #1f2a24;
+  --muted: #536058;
+  --accent: #1f445c;
+  --accent-ink: #ffffff;
+  --line: #dcd8cc;
+  --radius: 12px;
+  --tap-min: 44px;
+  --top-gap: 40px;
+  font: 100%/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(32px, 5svh, 56px); }
+}
+
+@media (max-height: 500px) {
+  :root { --top-gap: 20px; }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  justify-content: center;
+}
+
+main {
+  width: min(100%, 66rem);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.brand strong {
+  font-size: 1.1rem;
+  letter-spacing: -0.01em;
+}
+
+.region-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  color: var(--accent);
+}
+
+.brand small {
+  color: var(--muted);
+  font-size: 0.84rem;
+  user-select: text;
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+button, select, input, #offline {
+  font: inherit;
+  border-radius: 10px;
+  min-height: var(--tap-min);
+  touch-action: manipulation;
+}
+
+button, #offline {
+  min-width: var(--tap-min);
+  border: 0;
+  background: var(--surface-alt);
+  color: var(--ink);
+  padding: 8px 14px;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+button:active { filter: brightness(0.92); }
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  padding: 8px 12px;
+  font-size: 0.9rem;
+}
+
+.btn-ghost:hover {
+  background: var(--surface-alt);
+  color: var(--ink);
+}
+
+#help {
+  font-weight: 700;
+  padding: 8px 14px;
+}
+
+.payout-banner {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.payout-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.eyebrow {
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.basis-pill {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--accent);
+  background: #e7eef2;
+  padding: 2px 9px;
+  border-radius: 999px;
+}
+
+.payout-figures {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+#payoutTotal {
+  font-size: clamp(2rem, 5vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+
+.payout-sub {
+  font-size: 0.96rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.agency-note {
+  margin: 2px 0 0;
+  font-size: 0.94rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: #1c5b3b;
+}
+
+.agency-note.muted {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.status-note {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--ink);
+}
+
+.disclaimer-line {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+  gap: 14px;
+  align-items: start;
+}
+
+@media (max-width: 860px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.card-head h1,
+.card-head h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.field-label {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.label-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.calc-km {
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.seg {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.seg-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.seg-btn {
+  background: var(--surface-alt);
+  color: var(--ink);
+  border: 1px solid transparent;
+  font-size: 0.88rem;
+  padding: 8px 6px;
+  text-align: center;
+  line-height: 1.2;
+}
+
+.seg-btn.active {
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+select, input {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  padding: 8px 10px;
+  font-size: 0.95rem;
+}
+
+.iata-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 6px;
+  align-items: center;
+  margin-top: 2px;
+}
+
+.iata-row input {
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+
+.iata-arrow {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.two-col {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  align-items: end;
+}
+
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface-alt);
+  border-radius: 10px;
+  padding: 2px;
+}
+
+.stepper button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  font-size: 1.2rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.stepper output {
+  min-width: 28px;
+  text-align: center;
+  font-weight: 700;
+  font-size: 1.05rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.span-2 {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 520px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+  .two-col {
+    grid-template-columns: 1fr;
+  }
+}
+
+.letter-box {
+  background: #fbfaf5;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+  max-height: 360px;
+  overflow: auto;
+}
+
+#letterPreview {
+  margin: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.84rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.action-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+  font-size: 0.98rem;
+  min-height: 48px;
+}
+
+.btn-secondary {
+  background: var(--surface-alt);
+  color: var(--ink);
+  min-height: 48px;
+}
+
+dialog {
+  color: inherit;
+  width: min(92vw, 31rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  padding: 20px;
+}
+
+dialog::backdrop {
+  background: #1a232966;
+}
+
+dialog form {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+dialog h2 { margin: 0; font-size: 1.2rem; }
+dialog h3 { margin: 1rem 0 0.25rem; font-size: 0.98rem; }
+dialog p { margin: 0.25rem 0 0.5rem; font-size: 0.93rem; }
+
+.help-section {
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 10px;
+}
+
+#offline {
+  display: block;
+  margin-top: 1rem;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+footer {
+  border-top: 1px solid var(--line);
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  font-size: 0.9rem;
+}
+
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+}
+
+.footer-links a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+footer a, summary {
+  color: var(--accent);
+  cursor: pointer;
+}
+
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+#update[hidden] { display: none; }
+#update {
+  max-width: 100%;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--surface-alt);
+  overflow-wrap: anywhere;
+}
+#update:disabled { opacity: 0.6; }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: 0.94rem; }
+
+#versions {
+  margin-block: 1rem;
+  border-block: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+#versions summary {
+  display: list-item;
+  margin: 0;
+  padding-block: 12px;
+  min-height: 46px;
+  font-weight: 600;
+  cursor: pointer;
+}
+#versions[open] { padding-bottom: 10px; }
+#versions p { margin: 6px 0 12px; font-size: 0.94rem; line-height: 1.5; }
+.current-version { font-weight: 600; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.85rem; color: var(--muted); }
+#pastVersions a, #allVersions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: inherit;
+  color: inherit;
+  background: var(--surface-alt);
+  text-decoration: none;
+  padding: 8px 12px;
+  border-radius: 12px;
+  min-width: 48px;
+  min-height: 44px;
+  text-align: center;
+  touch-action: manipulation;
+}
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100%; }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word; }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer; }
+#versions [hidden] { display: none; }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.92rem;
+  max-width: min(92vw, 26rem);
+  box-shadow: 0 6px 20px #0003;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+#toast:popover-open,
+#toast.show {
+  opacity: 1;
+}
+
+#toastUndo {
+  pointer-events: auto;
+  min-height: 36px;
+  min-width: 44px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 0.86rem;
+}
+
+#toastUndo[hidden] { display: none; }
+
+[hidden] { display: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <strong dir="ltr">UK261 Claim</strong>
+        <span class="region-badge" title="United Kingdom (GB) statutory rules" dir="ltr">GB</span>
+        <small id="version" dir="ltr"></small>
+      </div>
+      <div class="top-actions">
+        <button id="exampleBtn" type="button" class="btn-ghost">Example</button>
+        <button id="help" type="button" aria-label="Help &amp; Legal Info" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="payout-banner" aria-live="polite">
+      <div class="payout-main">
+        <div class="payout-label-row">
+          <span class="eyebrow" id="payoutEyebrow">Estimated Statutory Entitlement</span>
+          <span class="basis-pill" id="legalBasis">UK261 Art. 7(1)(c)</span>
+        </div>
+        <div class="payout-figures">
+          <output id="payoutTotal" dir="ltr">£520</output>
+          <span class="payout-sub" id="payoutSub">1 passenger × £520</span>
+        </div>
+        <p class="agency-note" id="agencyNote">Save ~£182 vs a 35% claim agency — keep 100%.</p>
+      </div>
+      <p class="status-note" id="statusSummary">Arrival delay of 4+ hours qualifies for full UK261 statutory compensation.</p>
+      <p class="disclaimer-line">Reference only — based on retained UK261 (SI 2019/278) &amp; Regulation (EC) 261/2004. Not formal legal advice.</p>
+    </section>
+
+    <div class="workspace">
+      <section class="card" aria-labelledby="calcHeading">
+        <div class="card-head">
+          <h1 id="calcHeading">1. Flight &amp; Delay Check</h1>
+          <button id="resetBtn" type="button" class="btn-ghost">Reset</button>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">Law &amp; Currency</span>
+          <div class="seg" role="group" aria-label="Law and currency">
+            <button type="button" class="seg-btn active" data-group="regime" data-val="uk261">UK261 (£ GBP)</button>
+            <button type="button" class="seg-btn" data-group="regime" data-val="eu261">EU261 (€ EUR)</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="scopeSelect">Route &amp; Carrier Scope</label>
+          <select id="scopeSelect">
+            <option value="depart_covered">Departing UK / EU airport (any airline)</option>
+            <option value="arrive_covered_carrier">Arriving in UK / EU on a UK or EU airline</option>
+            <option value="arrive_non_covered">Arriving in UK / EU on a non-UK/non-EU airline</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">Disruption Type</span>
+          <div class="seg" role="group" aria-label="Disruption type">
+            <button type="button" class="seg-btn active" data-group="disruption" data-val="delay">Flight Delay</button>
+            <button type="button" class="seg-btn" data-group="disruption" data-val="cancel">Cancellation</button>
+          </div>
+        </div>
+
+        <div class="field-group" id="delayGroup">
+          <span class="field-label">Arrival Delay at Final Destination</span>
+          <div class="seg seg-3" role="group" aria-label="Arrival delay">
+            <button type="button" class="seg-btn" data-group="delayBand" data-val="under3">&lt; 3 hrs</button>
+            <button type="button" class="seg-btn" data-group="delayBand" data-val="3to4">3 – 4 hrs</button>
+            <button type="button" class="seg-btn active" data-group="delayBand" data-val="4plus">4+ hrs</button>
+          </div>
+        </div>
+
+        <div id="cancelGroup" hidden>
+          <div class="field-group">
+            <span class="field-label">Notice Given Before Departure</span>
+            <div class="seg seg-3" role="group" aria-label="Cancellation notice">
+              <button type="button" class="seg-btn active" data-group="cancelNotice" data-val="under7">&lt; 7 days</button>
+              <button type="button" class="seg-btn" data-group="cancelNotice" data-val="7to13">7 – 13 days</button>
+              <button type="button" class="seg-btn" data-group="cancelNotice" data-val="14plus">14+ days</button>
+            </div>
+          </div>
+          <div class="field-group" id="rerouteGroup">
+            <span class="field-label">Rerouted Arrival Timing</span>
+            <div class="seg seg-3" role="group" aria-label="Rerouting outcome">
+              <button type="button" class="seg-btn active" data-group="cancelReroute" data-val="full">4+ hrs / None</button>
+              <button type="button" class="seg-btn" data-group="cancelReroute" data-val="half">50% Window</button>
+              <button type="button" class="seg-btn" data-group="cancelReroute" data-val="exempt">Exempt Window</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <div class="label-between">
+            <span class="field-label">Flight Distance</span>
+            <span class="calc-km" id="kmReadout" dir="ltr"></span>
+          </div>
+          <div class="seg seg-3" role="group" aria-label="Flight distance band">
+            <button type="button" class="seg-btn" data-group="distanceBand" data-val="short">≤ 1,500 km</button>
+            <button type="button" class="seg-btn" data-group="distanceBand" data-val="medium">1,500–3,500</button>
+            <button type="button" class="seg-btn active" data-group="distanceBand" data-val="long">&gt; 3,500 km</button>
+          </div>
+          <div class="iata-row">
+            <input id="fromAirport" type="text" list="airportList" maxlength="3" placeholder="From (e.g. LHR)" aria-label="Departure airport IATA code" autocomplete="off">
+            <span class="iata-arrow" aria-hidden="true">→</span>
+            <input id="toAirport" type="text" list="airportList" maxlength="3" placeholder="To (e.g. JFK)" aria-label="Arrival airport IATA code" autocomplete="off">
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="field-group">
+            <span class="field-label">Passengers</span>
+            <div class="stepper">
+              <button id="paxMinus" type="button" aria-label="Decrease passengers">−</button>
+              <output id="paxValue" dir="ltr">1</output>
+              <button id="paxPlus" type="button" aria-label="Increase passengers">+</button>
+            </div>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="reasonSelect">Stated Cause</label>
+            <select id="reasonSelect">
+              <option value="airline">Technical / Crew / Airline</option>
+              <option value="unknown">Reason not given</option>
+              <option value="extraordinary">Weather / ATC / Security</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="letterHeading">
+        <div class="card-head">
+          <h2 id="letterHeading">2. Formal Claim Letter</h2>
+          <button id="shareBtn" type="button" class="btn-ghost" title="Copy anonymous estimate link">Share</button>
+        </div>
+
+        <div class="form-grid">
+          <div class="field-group">
+            <label class="field-label" for="airlineInput">Airline</label>
+            <input id="airlineInput" type="text" list="airlineList" placeholder="e.g. British Airways">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="flightInput">Flight Number</label>
+            <input id="flightInput" type="text" placeholder="e.g. BA117">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="dateInput">Flight Date</label>
+            <input id="dateInput" type="date">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="pnrInput">Booking Ref (PNR)</label>
+            <input id="pnrInput" type="text" placeholder="e.g. XK7P9Q">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="passengerInput">Passenger Name(s)</label>
+            <input id="passengerInput" type="text" placeholder="e.g. Alex Taylor">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="contactInput">Reply Email / Address</label>
+            <input id="contactInput" type="text" placeholder="e.g. alex@example.co.uk">
+          </div>
+          <div class="field-group span-2">
+            <label class="field-label" for="routeInput">Route Description</label>
+            <input id="routeInput" type="text" placeholder="e.g. London Heathrow (LHR) to New York (JFK)">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="schedInput">Scheduled Arrival (optional)</label>
+            <input id="schedInput" type="text" placeholder="e.g. 14:20">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="actualInput">Actual Arrival (optional)</label>
+            <input id="actualInput" type="text" placeholder="e.g. 19:05">
+          </div>
+        </div>
+
+        <div class="letter-box">
+          <pre id="letterPreview" tabindex="0" aria-label="Generated airline claim letter"></pre>
+        </div>
+
+        <div class="action-bar">
+          <button id="copyBtn" type="button" class="btn-primary">Copy Claim Letter</button>
+          <button id="downloadTxtBtn" type="button" class="btn-secondary">Download .txt</button>
+        </div>
+      </section>
+    </div>
+
+    <datalist id="airportList"></datalist>
+    <datalist id="airlineList"></datalist>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Legal Info</h2>
+      <button id="close" type="button" aria-label="Close" onclick="this.closest('dialog').close()">×</button>
+    </form>
+
+    <section class="help-section">
+      <h3>Applicable Region &amp; Law (GB)</h3>
+      <p>Designed for <strong>United Kingdom (GB)</strong> air passenger claims under <strong>UK261</strong> (Regulation (EC) No 261/2004 as retained by SI 2019/278), with an optional <strong>EU261 (€)</strong> switch. You have up to <strong>6 years</strong> to claim in England, Wales and Northern Ireland (<strong>5 years</strong> in Scotland).</p>
+      <p><strong>Disclaimer:</strong> Figures and draft letters are for local reference only and do not constitute formal legal advice.</p>
+    </section>
+
+    <section class="help-section">
+      <h3>Statutory Payout Bands</h3>
+      <p><strong>≤ 1,500 km:</strong> £220 (€250) · <strong>1,500–3,500 km (or &gt;1,500 km intra-UK/EEA):</strong> £350 (€400) · <strong>&gt; 3,500 km:</strong> £520 (€600), reduced by 50% (£260) for arrival delays between 3 and 4 hours.</p>
+      <p>Under <strong>Jet2 v Huzar</strong> and <strong>Lipton v BA CityFlyer [2024] UKSC 24</strong>, routine technical faults and airline crew sickness are generally <strong>not</strong> extraordinary circumstances.</p>
+    </section>
+
+    <section class="help-section">
+      <h3>If the Airline Rejects Your Claim</h3>
+      <p>You do not need a 35% claim agency. Ask for a final "deadlock" response, then escalate free of charge to a <strong>UK CAA-approved ADR scheme</strong> (such as CEDR or AviationADR), or file directly via <strong>Money Claim Online (MCOL)</strong>.</p>
+    </section>
+
+    <section class="help-section">
+      <h3>Privacy &amp; Offline</h3>
+      <p>Everything runs <strong>100% locally in your browser</strong>. Your name, booking reference, and flight details are never uploaded and are excluded when using the <strong>Share</strong> link.</p>
+    </section>
+
+    <p data-text="fixedVersion"></p>
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=uk-flight-uk261&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="toastUndo" type="button" hidden>Undo</button>
+  </div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+// Beta GB-only release: UK English (en-GB) UI strings.
+// Full 18-language UI translation is scheduled upon Beta -> Stable graduation.
+const messages = {
+  "en": {
+    "name": "English (UK)",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help & Legal Info",
+    "close": "Close",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "feedback": "Report issue / suggestion / wish",
+    "clear": "Reset",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "copiedLetter": "Claim letter copied to clipboard.",
+    "copyFallback": "Press Ctrl+C / ⌘C to copy the selected letter.",
+    "sharedEstimate": "Estimate link copied (no personal details included).",
+    "resetDone": "Form reset.",
+    "undo": "Undo"
+  }
+};
+
+function matchLanguage() {
+  return 'en';
+}
+
+function detectLanguage() {
+  return 'en';
+}
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = { messages, matchLanguage, detectLanguage };
+}
+</script>
+<script>
+'use strict';
+
+(function (root) {
+  const AIRPORTS = {
+    // United Kingdom (GB)
+    LHR: ['London Heathrow', 51.4700, -0.4543, 'uk'],
+    LGW: ['London Gatwick', 51.1537, -0.1821, 'uk'],
+    STN: ['London Stansted', 51.8860, 0.2389, 'uk'],
+    LTN: ['London Luton', 51.8747, -0.3683, 'uk'],
+    LCY: ['London City', 51.5053, 0.0553, 'uk'],
+    SEN: ['London Southend', 51.5714, 0.6956, 'uk'],
+    MAN: ['Manchester', 53.3537, -2.2750, 'uk'],
+    BHX: ['Birmingham', 52.4539, -1.7480, 'uk'],
+    EDI: ['Edinburgh', 55.9500, -3.3725, 'uk'],
+    GLA: ['Glasgow', 55.8719, -4.4331, 'uk'],
+    ABZ: ['Aberdeen', 57.2019, -2.1978, 'uk'],
+    BRS: ['Bristol', 51.3827, -2.7191, 'uk'],
+    NCL: ['Newcastle', 55.0375, -1.6917, 'uk'],
+    LBA: ['Leeds Bradford', 53.8659, -1.6606, 'uk'],
+    LPL: ['Liverpool John Lennon', 53.3336, -2.8497, 'uk'],
+    EMA: ['East Midlands', 52.8311, -1.3281, 'uk'],
+    BFS: ['Belfast International', 54.6575, -6.2158, 'uk'],
+    BHD: ['Belfast City', 54.6181, -5.8725, 'uk'],
+    CWL: ['Cardiff', 51.3967, -3.3433, 'uk'],
+    SOU: ['Southampton', 50.9503, -1.3568, 'uk'],
+    INV: ['Inverness', 57.5425, -4.0475, 'uk'],
+    EXT: ['Exeter', 50.7344, -3.4139, 'uk'],
+    BOH: ['Bournemouth', 50.7800, -1.8425, 'uk'],
+    NWI: ['Norwich', 52.6758, 1.2828, 'uk'],
+    // EEA / EU & Common European Holiday Routes
+    DUB: ['Dublin', 53.4213, -6.2701, 'eea'],
+    ORK: ['Cork', 51.8413, -8.4911, 'eea'],
+    AMS: ['Amsterdam Schiphol', 52.3086, 4.7639, 'eea'],
+    CDG: ['Paris Charles de Gaulle', 49.0097, 2.5479, 'eea'],
+    ORY: ['Paris Orly', 48.7233, 2.3794, 'eea'],
+    NCE: ['Nice', 43.6584, 7.2159, 'eea'],
+    LYS: ['Lyon', 45.7256, 5.0811, 'eea'],
+    FRA: ['Frankfurt', 50.0379, 8.5622, 'eea'],
+    MUC: ['Munich', 48.3538, 11.7861, 'eea'],
+    BER: ['Berlin Brandenburg', 52.3667, 13.5033, 'eea'],
+    DUS: ['Dusseldorf', 51.2895, 6.7668, 'eea'],
+    MAD: ['Madrid Barajas', 40.4983, -3.5676, 'eea'],
+    BCN: ['Barcelona El Prat', 41.2974, 2.0833, 'eea'],
+    PMI: ['Palma de Mallorca', 39.5517, 2.7388, 'eea'],
+    AGP: ['Malaga', 36.6749, -4.4991, 'eea'],
+    ALC: ['Alicante', 38.2822, -0.5582, 'eea'],
+    TFS: ['Tenerife South', 28.0445, -16.5725, 'eea'],
+    LPA: ['Gran Canaria', 27.9319, -15.3866, 'eea'],
+    ACE: ['Lanzarote', 28.9455, -13.6052, 'eea'],
+    FCO: ['Rome Fiumicino', 41.8003, 12.2389, 'eea'],
+    MXP: ['Milan Malpensa', 45.6306, 8.7281, 'eea'],
+    VCE: ['Venice Marco Polo', 45.5053, 12.3519, 'eea'],
+    NAP: ['Naples', 40.8860, 14.2908, 'eea'],
+    LIS: ['Lisbon', 38.7742, -9.1342, 'eea'],
+    OPO: ['Porto', 41.2481, -8.6814, 'eea'],
+    FAO: ['Faro', 37.0144, -7.9659, 'eea'],
+    ZRH: ['Zurich', 47.4647, 8.5492, 'eea'],
+    GVA: ['Geneva', 46.2381, 6.1089, 'eea'],
+    VIE: ['Vienna', 48.1103, 16.5697, 'eea'],
+    BRU: ['Brussels', 50.9014, 4.4844, 'eea'],
+    CPH: ['Copenhagen', 55.6180, 12.6560, 'eea'],
+    OSL: ['Oslo Gardermoen', 60.1939, 11.1004, 'eea'],
+    ARN: ['Stockholm Arlanda', 59.6519, 17.9186, 'eea'],
+    HEL: ['Helsinki', 60.3172, 24.9633, 'eea'],
+    ATH: ['Athens', 37.9364, 23.9445, 'eea'],
+    HER: ['Heraklion', 35.3397, 25.1803, 'eea'],
+    LCA: ['Larnaca', 34.8751, 33.6249, 'eea'],
+    PFO: ['Paphos', 34.7180, 32.4857, 'eea'],
+    PRG: ['Prague', 50.1008, 14.2600, 'eea'],
+    WAW: ['Warsaw Chopin', 52.1657, 20.9671, 'eea'],
+    KRK: ['Krakow', 50.0777, 19.7848, 'eea'],
+    BUD: ['Budapest', 47.4298, 19.2611, 'eea'],
+    MLA: ['Malta', 35.8575, 14.4775, 'eea'],
+    KEF: ['Reykjavik Keflavik', 63.9850, -22.6056, 'eea'],
+    // Non-EEA Europe & Middle East / Africa
+    IST: ['Istanbul', 41.2753, 28.7519, 'other'],
+    SAW: ['Istanbul Sabiha Gokcen', 40.8986, 29.3092, 'other'],
+    AYT: ['Antalya', 36.8987, 30.8005, 'other'],
+    DXB: ['Dubai', 25.2532, 55.3657, 'other'],
+    AUH: ['Abu Dhabi', 24.4330, 54.6511, 'other'],
+    DOH: ['Doha Hamad', 25.2731, 51.6081, 'other'],
+    JNB: ['Johannesburg', -26.1392, 28.2460, 'other'],
+    CPT: ['Cape Town', -33.9648, 18.6017, 'other'],
+    NBO: ['Nairobi', -1.3192, 36.9278, 'other'],
+    LOS: ['Lagos', 6.5774, 3.3212, 'other'],
+    RAK: ['Marrakech', 31.6069, -8.0363, 'other'],
+    // North & South America
+    JFK: ['New York JFK', 40.6413, -73.7781, 'other'],
+    EWR: ['Newark', 40.6895, -74.1745, 'other'],
+    BOS: ['Boston Logan', 42.3656, -71.0096, 'other'],
+    IAD: ['Washington Dulles', 38.9531, -77.4565, 'other'],
+    ORD: ['Chicago O Hare', 41.9742, -87.9073, 'other'],
+    ATL: ['Atlanta', 33.6407, -84.4277, 'other'],
+    MIA: ['Miami', 25.7959, -80.2870, 'other'],
+    MCO: ['Orlando', 28.4312, -81.3081, 'other'],
+    LAX: ['Los Angeles', 33.9416, -118.4085, 'other'],
+    SFO: ['San Francisco', 37.6213, -122.3790, 'other'],
+    LAS: ['Las Vegas', 36.0840, -115.1537, 'other'],
+    YYZ: ['Toronto Pearson', 43.6777, -79.6248, 'other'],
+    YVR: ['Vancouver', 49.1967, -123.1815, 'other'],
+    YUL: ['Montreal', 45.4706, -73.7408, 'other'],
+    CUN: ['Cancun', 21.0365, -86.8771, 'other'],
+    MEX: ['Mexico City', 19.4363, -99.0721, 'other'],
+    BGI: ['Barbados', 13.0746, -59.4925, 'other'],
+    MBJ: ['Montego Bay', 18.5037, -77.9134, 'other'],
+    GRU: ['Sao Paulo Guarulhos', -23.4356, -46.4731, 'other'],
+    // Asia-Pacific
+    DEL: ['Delhi', 28.5562, 77.1000, 'other'],
+    BOM: ['Mumbai', 19.0896, 72.8656, 'other'],
+    BLR: ['Bengaluru', 13.1986, 77.7066, 'other'],
+    SIN: ['Singapore Changi', 1.3644, 103.9915, 'other'],
+    HKG: ['Hong Kong', 22.3080, 113.9185, 'other'],
+    BKK: ['Bangkok Suvarnabhumi', 13.6900, 100.7501, 'other'],
+    KUL: ['Kuala Lumpur', 2.7456, 101.7072, 'other'],
+    HND: ['Tokyo Haneda', 35.5494, 139.7798, 'other'],
+    NRT: ['Tokyo Narita', 35.7720, 140.3929, 'other'],
+    ICN: ['Seoul Incheon', 37.4602, 126.4407, 'other'],
+    TPE: ['Taipei Taoyuan', 25.0797, 121.2342, 'other'],
+    PVG: ['Shanghai Pudong', 31.1443, 121.8083, 'other'],
+    PEK: ['Beijing Capital', 40.0799, 116.6031, 'other'],
+    SYD: ['Sydney', -33.9399, 151.1753, 'other'],
+    MEL: ['Melbourne', -37.6690, 144.8410, 'other'],
+    AKL: ['Auckland', -37.0082, 174.7850, 'other']
+  };
+
+  const AIRLINES = [
+    'British Airways',
+    'easyJet',
+    'Ryanair',
+    'Jet2.com',
+    'Virgin Atlantic',
+    'Wizz Air UK',
+    'TUI Airways',
+    'Loganair',
+    'Aer Lingus',
+    'KLM',
+    'Air France',
+    'Lufthansa',
+    'Iberia',
+    'Vueling',
+    'TAP Air Portugal',
+    'Swiss International Air Lines',
+    'Turkish Airlines',
+    'Emirates',
+    'Qatar Airways',
+    'Virgin Australia'
+  ];
+
+  const RATES = {
+    uk261: { currency: 'GBP', symbol: '£', short: 220, medium: 350, long: 520 },
+    eu261: { currency: 'EUR', symbol: '€', short: 250, medium: 400, long: 600 }
+  };
+
+  function haversineKm(fromCode, toCode) {
+    const a = AIRPORTS[String(fromCode || '').trim().toUpperCase()];
+    const b = AIRPORTS[String(toCode || '').trim().toUpperCase()];
+    if (!a || !b || fromCode.trim().toUpperCase() === toCode.trim().toUpperCase()) return null;
+    const toRad = deg => (deg * Math.PI) / 180;
+    const R = 6371;
+    const dLat = toRad(b[1] - a[1]);
+    const dLon = toRad(b[2] - a[2]);
+    const lat1 = toRad(a[1]);
+    const lat2 = toRad(b[1]);
+    const s = Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) ** 2;
+    const km = Math.round(2 * R * Math.asin(Math.min(1, Math.sqrt(s))));
+    const intraUkOrEea = a[3] !== 'other' && b[3] !== 'other';
+    let band = 'short';
+    if (km > 3500 && !intraUkOrEea) band = 'long';
+    else if (km > 1500) band = 'medium';
+    return {
+      km,
+      band,
+      intraUkOrEea,
+      fromName: a[0],
+      toName: b[0],
+      fromArea: a[3],
+      toArea: b[3]
+    };
+  }
+
+  function calculateClaim(rawInput) {
+    const input = rawInput || {};
+    const regime = input.regime === 'eu261' ? 'eu261' : 'uk261';
+    const rateSet = RATES[regime];
+    const scope = ['depart_covered', 'arrive_covered_carrier', 'arrive_non_covered'].includes(input.scope)
+      ? input.scope
+      : 'depart_covered';
+    const disruption = input.disruption === 'cancel' ? 'cancel' : 'delay';
+    const delayBand = ['under3', '3to4', '4plus'].includes(input.delayBand) ? input.delayBand : '4plus';
+    const cancelNotice = ['under7', '7to13', '14plus'].includes(input.cancelNotice) ? input.cancelNotice : 'under7';
+    const cancelReroute = ['full', 'half', 'exempt'].includes(input.cancelReroute) ? input.cancelReroute : 'full';
+    const distanceBand = ['short', 'medium', 'long'].includes(input.distanceBand) ? input.distanceBand : 'long';
+    const reason = ['airline', 'unknown', 'extraordinary'].includes(input.reason) ? input.reason : 'airline';
+    const paxRaw = Number.parseInt(input.passengers, 10);
+    const passengers = Number.isFinite(paxRaw) ? Math.max(1, Math.min(9, paxRaw)) : 1;
+
+    const basePerPerson = rateSet[distanceBand];
+    const regName = regime === 'uk261' ? 'UK261' : 'EU261';
+
+    let eligible = true;
+    let halfApplied = false;
+    let statusCode = 'eligible_full';
+    let legalBasis = '';
+    let summary = '';
+
+    if (scope === 'arrive_non_covered') {
+      eligible = false;
+      statusCode = 'ineligible_scope';
+      legalBasis = regName + ' Art. 3(1)';
+      summary = 'Arrivals from outside the ' + (regime === 'uk261' ? 'UK' : 'EU/EEA') +
+        ' on a non-UK/non-EU operating carrier are not covered by ' + regName + ' fixed compensation.';
+    } else if (reason === 'extraordinary') {
+      eligible = false;
+      statusCode = 'ineligible_extraordinary';
+      legalBasis = regName + ' Art. 5(3)';
+      summary = 'Genuine extraordinary circumstances (e.g. severe weather or ATC shutdown) normally exempt fixed compensation, though Art. 9 care & assistance expenses remain claimable.';
+    } else if (disruption === 'delay') {
+      if (delayBand === 'under3') {
+        eligible = false;
+        statusCode = 'ineligible_delay';
+        legalBasis = regName + ' Art. 6 & Art. 7';
+        summary = 'Fixed monetary compensation requires an arrival delay of at least 3 hours at your final destination.';
+      } else if (delayBand === '3to4' && distanceBand === 'long') {
+        halfApplied = true;
+        statusCode = 'eligible_half';
+        legalBasis = regName + ' Art. 7(2)(c)';
+        summary = 'Long-haul flights (>3,500 km) delayed between 3 and 4 hours on arrival qualify for 50% statutory compensation.';
+      } else {
+        statusCode = 'eligible_full';
+        legalBasis = regName + ' Art. 7(1)(' + (distanceBand === 'short' ? 'a' : distanceBand === 'medium' ? 'b' : 'c') + ')';
+        summary = 'Arrival delay of ' + (delayBand === '4plus' ? '4+ hours' : '3+ hours') + ' qualifies for full ' + regName + ' statutory compensation.';
+      }
+    } else {
+      if (cancelNotice === '14plus') {
+        eligible = false;
+        statusCode = 'ineligible_notice';
+        legalBasis = regName + ' Art. 5(1)(c)(i)';
+        summary = 'Cancellations notified at least 14 days before departure do not qualify for fixed statutory compensation (refund or rerouting under Art. 8 still applies).';
+      } else if (cancelReroute === 'exempt') {
+        eligible = false;
+        statusCode = 'ineligible_reroute';
+        legalBasis = regName + ' Art. 5(1)(c)';
+        summary = 'Rerouting arrived within the statutory notice-and-timing exemption window, so fixed compensation does not apply.';
+      } else if (cancelReroute === 'half') {
+        halfApplied = true;
+        statusCode = 'eligible_half';
+        legalBasis = regName + ' Art. 5(1)(c) & Art. 7(2)';
+        summary = 'Cancelled flight with rerouted arrival inside the Art. 7(2) threshold qualifies for 50% statutory compensation.';
+      } else {
+        statusCode = 'eligible_full';
+        legalBasis = regName + ' Art. 5(1)(c) & Art. 7(1)(' + (distanceBand === 'short' ? 'a' : distanceBand === 'medium' ? 'b' : 'c') + ')';
+        summary = 'Short-notice cancellation without qualifying timely rerouting entitles each passenger to full statutory compensation.';
+      }
+    }
+
+    const perPerson = !eligible ? 0 : halfApplied ? Math.round(basePerPerson / 2) : basePerPerson;
+    const total = perPerson * passengers;
+    const agencyFeeSaved = Math.round(total * 0.35);
+
+    return {
+      regime,
+      regName,
+      scope,
+      disruption,
+      delayBand,
+      cancelNotice,
+      cancelReroute,
+      distanceBand,
+      reason,
+      passengers,
+      eligible,
+      halfApplied,
+      currency: rateSet.currency,
+      symbol: rateSet.symbol,
+      basePerPerson,
+      perPerson,
+      total,
+      agencyFeeSaved,
+      statusCode,
+      legalBasis,
+      summary
+    };
+  }
+
+  function cleanField(val, fallback) {
+    const s = String(val || '').replace(/[\r\n]+/g, ' ').trim();
+    return s || fallback;
+  }
+
+  function buildClaimLetter(claim, rawDetails) {
+    const d = rawDetails || {};
+    const airline = cleanField(d.airline, '[Airline Name]');
+    const passengerName = cleanField(d.passengerName, '[Passenger Full Name]');
+    const bookingRef = cleanField(d.bookingRef, '[Booking Reference / PNR]');
+    const flightNumber = cleanField(d.flightNumber, '[Flight Number]').toUpperCase();
+    const flightDate = cleanField(d.flightDate, '[DD Month YYYY]');
+    const route = cleanField(d.route, '[Departure Airport] to [Arrival Airport]');
+    const scheduledArrival = cleanField(d.scheduledArrival, '');
+    const actualArrival = cleanField(d.actualArrival, '');
+    const contact = cleanField(d.contact, '[Your Email Address / Postal Address]');
+    const today = cleanField(d.today, new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }));
+    const distanceKm = Number.isFinite(Number(d.distanceKm)) && Number(d.distanceKm) > 0 ? Math.round(Number(d.distanceKm)) : null;
+
+    const lawFull = claim.regime === 'uk261'
+      ? 'Regulation (EC) No 261/2004, as retained in UK domestic law by the Air Passenger Rights and Air Travel Organisers\' Licensing (Amendment) (EU Exit) Regulations 2019 ("UK261")'
+      : 'Regulation (EC) No 261/2004 ("EU261")';
+
+    const distanceDesc = claim.distanceBand === 'short'
+      ? '1,500 km or less'
+      : claim.distanceBand === 'medium'
+        ? 'between 1,500 km and 3,500 km (or over 1,500 km intra-UK/EEA)'
+        : 'over 3,500 km';
+
+    const amountStr = claim.symbol + claim.total.toLocaleString('en-GB');
+    const perPersonStr = claim.symbol + claim.perPerson.toLocaleString('en-GB');
+
+    const lines = [];
+    lines.push('Date: ' + today);
+    lines.push('To: Customer Relations / Passenger Claims Department, ' + airline);
+    lines.push('');
+
+    if (!claim.eligible) {
+      lines.push('Subject: Enquiry & Care Expenses Claim – Flight ' + flightNumber + ' (' + flightDate + ') – Ref: ' + bookingRef);
+      lines.push('');
+      lines.push('Dear Customer Relations Team,');
+      lines.push('');
+      lines.push('I am writing regarding the disruption to flight ' + flightNumber + ' on ' + flightDate + ' (' + route + '), booked under reference ' + bookingRef + ' for ' + claim.passengers + (claim.passengers === 1 ? ' passenger.' : ' passengers.'));
+      lines.push('');
+      lines.push('Based on the current details entered (' + claim.legalBasis + '), fixed monetary compensation under Article 7 does not appear to apply because: ' + claim.summary);
+      lines.push('');
+      lines.push('However, please confirm the exact operational cause and final arrival time on record, and advise how to submit receipts for reimbursement of reasonable meals, refreshments, accommodation, or local transfers owed under Article 9 (Right to Care) if applicable.');
+      lines.push('');
+      lines.push('Yours faithfully,');
+      lines.push('');
+      lines.push(passengerName);
+      lines.push('Contact: ' + contact);
+      return lines.join('\n');
+    }
+
+    lines.push('Subject: Formal Claim for Statutory Flight Compensation (' + amountStr + ') – Flight ' + flightNumber + ' (' + flightDate + ') – Ref: ' + bookingRef);
+    lines.push('');
+    lines.push('Dear Customer Relations Team,');
+    lines.push('');
+    lines.push('I am writing to formally claim statutory compensation under ' + lawFull + ' in respect of the following flight disruption:');
+    lines.push('');
+    lines.push('- Passenger Name(s): ' + passengerName + ' (' + claim.passengers + (claim.passengers === 1 ? ' passenger)' : ' passengers)'));
+    lines.push('- Booking Reference (PNR): ' + bookingRef);
+    lines.push('- Flight Number & Date: ' + flightNumber + ' on ' + flightDate);
+    lines.push('- Route: ' + route + (distanceKm ? ' (approx. ' + distanceKm.toLocaleString('en-GB') + ' km great-circle distance)' : ''));
+    if (scheduledArrival || actualArrival) {
+      lines.push('- Arrival Times: Scheduled ' + (scheduledArrival || '[HH:MM]') + ' / Actual ' + (actualArrival || '[HH:MM]'));
+    }
+    if (claim.disruption === 'delay') {
+      lines.push('- Disruption: Arrival delay of ' + (claim.delayBand === '4plus' ? '4 hours or more' : '3 hours or more') + ' at the final destination');
+    } else {
+      const noticeText = claim.cancelNotice === 'under7' ? 'fewer than 7 days before departure' : 'between 7 and 13 days before departure';
+      lines.push('- Disruption: Flight cancelled with ' + noticeText + ' without qualifying timely rerouting');
+    }
+    lines.push('');
+    lines.push('Statutory Entitlement (' + claim.legalBasis + '):');
+    lines.push('For a flight distance of ' + distanceDesc + ', the statutory compensation rate is ' + perPersonStr + ' per passenger' +
+      (claim.halfApplied ? ' (applying the 50% Article 7(2) threshold)' : '') +
+      '. For ' + claim.passengers + (claim.passengers === 1 ? ' passenger' : ' passengers') +
+      ', the total statutory sum payable is ' + amountStr + '.');
+    lines.push('');
+
+    if (claim.reason === 'airline') {
+      if (claim.regime === 'uk261') {
+        lines.push('As established in Jet2.com Ltd v Huzar [2014] EWCA Civ 791 and Lipton v BA CityFlyer Ltd [2024] UKSC 24, routine technical defects and airline crew illness or rostering issues are inherent to the normal exercise of an air carrier\'s activity and do not constitute "extraordinary circumstances" under Article 5(3).');
+      } else {
+        lines.push('Under established EU261 case law (Wallentin-Hermann C-549/07 and Krüsemann C-195/17), routine technical defects and airline staff illness or operational scheduling issues do not constitute "extraordinary circumstances" under Article 5(3).');
+      }
+    } else {
+      lines.push('Should ' + airline + ' seek to rely on "extraordinary circumstances" under Article 5(3), please provide full documentary evidence of the specific external cause and all reasonable measures taken to avoid the disruption.');
+    }
+
+    lines.push('');
+    lines.push('Please make payment of ' + amountStr + ' directly to me without any deduction or third-party fee. Please acknowledge this claim within 14 days and settle the full balance within 28 days of this letter.');
+    lines.push('');
+    lines.push('If this claim is not resolved satisfactorily within that period, I will refer the matter to the relevant ' +
+      (claim.regime === 'uk261' ? 'UK CAA-approved Alternative Dispute Resolution (ADR) scheme or issue a claim via the County Court (Money Claim Online)' : 'national enforcement body / Alternative Dispute Resolution (ADR) scheme') +
+      ' without further notice.');
+    lines.push('');
+    lines.push('Yours faithfully,');
+    lines.push('');
+    lines.push(passengerName);
+    lines.push('Contact: ' + contact);
+
+    return lines.join('\n');
+  }
+
+  const api = { AIRPORTS, AIRLINES, RATES, haversineKm, calculateClaim, buildClaimLetter };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  root.UK261Engine = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const STORAGE_KEY = 'uk-flight-uk261.state.v1';
+const SCHEMA_VERSION = 1;
+const dialog = document.querySelector('dialog');
+const toast = el('toast');
+const toastText = el('toastText');
+const toastUndo = el('toastUndo');
+let toastTimer = 0;
+let undoSnapshot = null;
+
+function showToast(message, durationMs = 1800, undoAction = null) {
+  if (!toast || !toastText) return;
+  clearTimeout(toastTimer);
+  toastText.textContent = String(message ?? '');
+  if (toastUndo) {
+    if (typeof undoAction === 'function') {
+      undoSnapshot = undoAction;
+      toastUndo.hidden = false;
+    } else {
+      undoSnapshot = null;
+      toastUndo.hidden = true;
+    }
+  }
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(hideToast, durationMs);
+}
+
+function hideToast() {
+  if (!toast) return;
+  clearTimeout(toastTimer);
+  toast.classList.remove('show');
+  if (toastUndo) toastUndo.hidden = true;
+  undoSnapshot = null;
+  if (typeof toast.hidePopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+  }
+}
+
+if (toastUndo) {
+  toastUndo.onclick = () => {
+    const fn = undoSnapshot;
+    hideToast();
+    if (typeof fn === 'function') fn();
+  };
+}
+
+function defaultState() {
+  return {
+    schemaVersion: SCHEMA_VERSION,
+    regime: 'uk261',
+    scope: 'depart_covered',
+    disruption: 'delay',
+    delayBand: '4plus',
+    cancelNotice: 'under7',
+    cancelReroute: 'full',
+    distanceBand: 'long',
+    reason: 'airline',
+    passengers: 1,
+    fromAirport: '',
+    toAirport: '',
+    distanceKm: null,
+    airline: '',
+    flightNumber: '',
+    flightDate: '',
+    bookingRef: '',
+    passengerName: '',
+    contact: '',
+    route: '',
+    scheduledArrival: '',
+    actualArrival: ''
+  };
+}
+
+function sanitizeState(raw) {
+  const base = defaultState();
+  if (!raw || typeof raw !== 'object') return base;
+  if (raw.regime === 'eu261') base.regime = 'eu261';
+  if (['depart_covered', 'arrive_covered_carrier', 'arrive_non_covered'].includes(raw.scope)) base.scope = raw.scope;
+  if (raw.disruption === 'cancel') base.disruption = 'cancel';
+  if (['under3', '3to4', '4plus'].includes(raw.delayBand)) base.delayBand = raw.delayBand;
+  if (['under7', '7to13', '14plus'].includes(raw.cancelNotice)) base.cancelNotice = raw.cancelNotice;
+  if (['full', 'half', 'exempt'].includes(raw.cancelReroute)) base.cancelReroute = raw.cancelReroute;
+  if (['short', 'medium', 'long'].includes(raw.distanceBand)) base.distanceBand = raw.distanceBand;
+  if (['airline', 'unknown', 'extraordinary'].includes(raw.reason)) base.reason = raw.reason;
+  const pax = Number.parseInt(raw.passengers, 10);
+  if (Number.isFinite(pax)) base.passengers = Math.max(1, Math.min(9, pax));
+  for (const k of ['fromAirport', 'toAirport', 'airline', 'flightNumber', 'flightDate', 'bookingRef', 'passengerName', 'contact', 'route', 'scheduledArrival', 'actualArrival']) {
+    if (typeof raw[k] === 'string') base[k] = raw[k].slice(0, 120);
+  }
+  const km = Number(raw.distanceKm);
+  if (Number.isFinite(km) && km > 0 && km < 25000) base.distanceKm = Math.round(km);
+  return base;
+}
+
+function loadState() {
+  let state = defaultState();
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) state = sanitizeState(JSON.parse(saved));
+  } catch {}
+  if (location.hash && location.hash.length > 1) {
+    const params = new URLSearchParams(location.hash.slice(1));
+    if (params.get('reg') === 'eu261' || params.get('reg') === 'uk261') state.regime = params.get('reg');
+    if (['depart_covered', 'arrive_covered_carrier', 'arrive_non_covered'].includes(params.get('scope'))) state.scope = params.get('scope');
+    if (['delay', 'cancel'].includes(params.get('type'))) state.disruption = params.get('type');
+    if (['under3', '3to4', '4plus'].includes(params.get('delay'))) state.delayBand = params.get('delay');
+    if (['under7', '7to13', '14plus'].includes(params.get('notice'))) state.cancelNotice = params.get('notice');
+    if (['full', 'half', 'exempt'].includes(params.get('reroute'))) state.cancelReroute = params.get('reroute');
+    if (['short', 'medium', 'long'].includes(params.get('band'))) state.distanceBand = params.get('band');
+    if (['airline', 'unknown', 'extraordinary'].includes(params.get('reason'))) state.reason = params.get('reason');
+    const pax = Number.parseInt(params.get('pax'), 10);
+    if (Number.isFinite(pax)) state.passengers = Math.max(1, Math.min(9, pax));
+  }
+  return state;
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch {}
+}
+
+let state = loadState();
+window.__uk261State = state;
+
+function initTranslations() {
+  const t = messages.en;
+  document.documentElement.lang = 'en';
+  document.documentElement.dir = 'ltr';
+  el('version').textContent = RELEASE + ' · Beta by TaiOne';
+  el('help').setAttribute('aria-label', t.help);
+  el('close').setAttribute('aria-label', t.close);
+  for (const node of document.querySelectorAll('[data-text]')) {
+    if (t[node.dataset.text]) node.textContent = t[node.dataset.text];
+  }
+  const fb = el('feedback');
+  if (fb) {
+    const params = new URLSearchParams({ app: 'uk-flight-uk261', v: RELEASE, lang: 'en' });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+}
+
+function populateDatalists() {
+  const airportList = el('airportList');
+  const airlineList = el('airlineList');
+  if (airportList) {
+    const frag = document.createDocumentFragment();
+    for (const [code, info] of Object.entries(UK261Engine.AIRPORTS)) {
+      const opt = document.createElement('option');
+      opt.value = code;
+      opt.label = code + ' — ' + info[0];
+      frag.appendChild(opt);
+    }
+    airportList.appendChild(frag);
+  }
+  if (airlineList) {
+    const frag = document.createDocumentFragment();
+    for (const name of UK261Engine.AIRLINES) {
+      const opt = document.createElement('option');
+      opt.value = name;
+      frag.appendChild(opt);
+    }
+    airlineList.appendChild(frag);
+  }
+}
+
+function syncControlsFromState() {
+  for (const btn of document.querySelectorAll('.seg-btn')) {
+    const grp = btn.dataset.group;
+    const val = btn.dataset.val;
+    const isActive = state[grp] === val;
+    btn.classList.toggle('active', isActive);
+    btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+  }
+  el('scopeSelect').value = state.scope;
+  el('reasonSelect').value = state.reason;
+  el('paxValue').textContent = String(state.passengers);
+  el('paxMinus').disabled = state.passengers <= 1;
+  el('paxPlus').disabled = state.passengers >= 9;
+
+  el('delayGroup').hidden = state.disruption !== 'delay';
+  el('cancelGroup').hidden = state.disruption !== 'cancel';
+  el('rerouteGroup').hidden = state.disruption !== 'cancel' || state.cancelNotice === '14plus';
+
+  el('fromAirport').value = state.fromAirport;
+  el('toAirport').value = state.toAirport;
+  el('airlineInput').value = state.airline;
+  el('flightInput').value = state.flightNumber;
+  el('dateInput').value = state.flightDate;
+  el('pnrInput').value = state.bookingRef;
+  el('passengerInput').value = state.passengerName;
+  el('contactInput').value = state.contact;
+  el('routeInput').value = state.route;
+  el('schedInput').value = state.scheduledArrival;
+  el('actualInput').value = state.actualArrival;
+
+  el('kmReadout').textContent = state.distanceKm ? state.distanceKm.toLocaleString('en-GB') + ' km' : '';
+}
+
+function render() {
+  syncControlsFromState();
+  const claim = UK261Engine.calculateClaim(state);
+  const totalStr = claim.symbol + claim.total.toLocaleString('en-GB');
+  const perStr = claim.symbol + claim.perPerson.toLocaleString('en-GB');
+
+  el('payoutTotal').textContent = totalStr;
+  el('legalBasis').textContent = claim.legalBasis;
+  el('statusSummary').textContent = claim.summary;
+
+  if (claim.eligible) {
+    el('payoutEyebrow').textContent = 'Estimated Statutory Entitlement (' + claim.regName + ')';
+    el('payoutSub').textContent = state.passengers + (state.passengers === 1 ? ' passenger × ' : ' passengers × ') + perStr +
+      (claim.halfApplied ? ' (50% rule)' : '');
+    const savedStr = claim.symbol + claim.agencyFeeSaved.toLocaleString('en-GB');
+    el('agencyNote').textContent = 'Save ~' + savedStr + ' vs a 35% claim agency — keep 100%.';
+    el('agencyNote').classList.remove('muted');
+  } else {
+    el('payoutEyebrow').textContent = 'Statutory Fixed Payout (' + claim.regName + ')';
+    el('payoutSub').textContent = 'Not triggered under Art. 7 fixed compensation';
+    el('agencyNote').textContent = 'Check Art. 9 care & assistance receipts (meals/hotel) if delayed 2+ hours.';
+    el('agencyNote').classList.add('muted');
+  }
+
+  const letter = UK261Engine.buildClaimLetter(claim, state);
+  el('letterPreview').textContent = letter;
+  saveState();
+}
+
+function updateAirportDistance() {
+  const from = el('fromAirport').value.trim().toUpperCase();
+  const to = el('toAirport').value.trim().toUpperCase();
+  state.fromAirport = from;
+  state.toAirport = to;
+  const calc = UK261Engine.haversineKm(from, to);
+  if (calc) {
+    state.distanceKm = calc.km;
+    state.distanceBand = calc.band;
+    state.route = calc.fromName + ' (' + from + ') to ' + calc.toName + ' (' + to + ')';
+  } else {
+    state.distanceKm = null;
+  }
+  render();
+}
+
+for (const btn of document.querySelectorAll('.seg-btn')) {
+  btn.onclick = () => {
+    const grp = btn.dataset.group;
+    const val = btn.dataset.val;
+    state[grp] = val;
+    if (grp === 'distanceBand') state.distanceKm = null;
+    render();
+  };
+}
+
+el('scopeSelect').onchange = e => { state.scope = e.target.value; render(); };
+el('reasonSelect').onchange = e => { state.reason = e.target.value; render(); };
+el('paxMinus').onclick = () => { if (state.passengers > 1) { state.passengers--; render(); } };
+el('paxPlus').onclick = () => { if (state.passengers < 9) { state.passengers++; render(); } };
+
+el('fromAirport').oninput = updateAirportDistance;
+el('toAirport').oninput = updateAirportDistance;
+
+const textBindings = [
+  ['airlineInput', 'airline'],
+  ['flightInput', 'flightNumber'],
+  ['dateInput', 'flightDate'],
+  ['pnrInput', 'bookingRef'],
+  ['passengerInput', 'passengerName'],
+  ['contactInput', 'contact'],
+  ['routeInput', 'route'],
+  ['schedInput', 'scheduledArrival'],
+  ['actualInput', 'actualArrival']
+];
+for (const [id, key] of textBindings) {
+  el(id).oninput = e => {
+    state[key] = e.target.value;
+    render();
+  };
+}
+
+el('exampleBtn').onclick = () => {
+  state = sanitizeState({
+    regime: 'uk261',
+    scope: 'depart_covered',
+    disruption: 'delay',
+    delayBand: '4plus',
+    distanceBand: 'long',
+    reason: 'airline',
+    passengers: 2,
+    fromAirport: 'LHR',
+    toAirport: 'JFK',
+    distanceKm: 5540,
+    airline: 'British Airways',
+    flightNumber: 'BA117',
+    flightDate: '2026-10-18',
+    bookingRef: 'XK7P9Q',
+    passengerName: 'Alex Taylor & Jordan Taylor',
+    contact: 'alex.taylor@example.co.uk',
+    route: 'London Heathrow (LHR) to New York JFK (JFK)',
+    scheduledArrival: '11:10',
+    actualArrival: '16:25'
+  });
+  window.__uk261State = state;
+  render();
+  showToast('Loaded sample LHR → JFK claim');
+};
+
+el('resetBtn').onclick = () => {
+  const prev = { ...state };
+  state = defaultState();
+  window.__uk261State = state;
+  if (location.protocol !== 'file:' && location.hash) {
+    try { history.replaceState(null, '', location.pathname + location.search); } catch {}
+  }
+  render();
+  showToast(messages.en.resetDone, 4000, () => {
+    state = sanitizeState(prev);
+    window.__uk261State = state;
+    render();
+  });
+};
+
+el('copyBtn').onclick = async () => {
+  const text = el('letterPreview').textContent || '';
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast(messages.en.copiedLetter);
+      return;
+    } catch {}
+  }
+  try {
+    const range = document.createRange();
+    range.selectNodeContents(el('letterPreview'));
+    const sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+    showToast(messages.en.copyFallback, 2600);
+  } catch {
+    showToast(messages.en.copyFallback, 2600);
+  }
+};
+
+el('downloadTxtBtn').onclick = () => {
+  const text = el('letterPreview').textContent || '';
+  const flightSlug = (state.flightNumber || 'claim').replace(/[^A-Za-z0-9_-]/g, '').toUpperCase() || 'CLAIM';
+  const dateSlug = (state.flightDate || new Date().toISOString().slice(0, 10)).replace(/[^0-9-]/g, '');
+  const filename = 'uk261-claim-' + flightSlug + (dateSlug ? '-' + dateSlug : '') + '.txt';
+  const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.setAttribute('href', url);
+  a.setAttribute('download', filename);
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast('Downloaded ' + filename);
+};
+
+el('shareBtn').onclick = async () => {
+  const claim = UK261Engine.calculateClaim(state);
+  const params = new URLSearchParams({
+    reg: state.regime,
+    scope: state.scope,
+    type: state.disruption,
+    delay: state.delayBand,
+    notice: state.cancelNotice,
+    reroute: state.cancelReroute,
+    band: state.distanceBand,
+    reason: state.reason,
+    pax: String(state.passengers)
+  });
+  const baseUrl = location.protocol === 'file:'
+    ? 'https://peterkuo.github.io/uk-flight-uk261/'
+    : location.origin + location.pathname;
+  const shareUrl = baseUrl + '#' + params.toString();
+  const summaryText = claim.regName + ' Estimate: ' + claim.symbol + claim.total.toLocaleString('en-GB') +
+    ' (' + state.passengers + (state.passengers === 1 ? ' passenger' : ' passengers') +
+    ', ' + claim.legalBasis + ')';
+
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: 'UK261 Flight Claim Estimate', text: summaryText, url: shareUrl });
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+  const payload = summaryText + '\n' + shareUrl;
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    try {
+      await navigator.clipboard.writeText(payload);
+      showToast(messages.en.sharedEstimate);
+      return;
+    } catch {}
+  }
+  showToast(summaryText, 3000);
+};
+
+el('help').onclick = () => dialog.showModal();
+
+window.addEventListener('keydown', event => {
+  if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    const tag = (document.activeElement?.tagName || '').toLowerCase();
+    if (tag !== 'input' && tag !== 'textarea' && tag !== 'select' && !dialog.open) {
+      event.preventDefault();
+      dialog.showModal();
+    }
+  }
+});
+
+window.addEventListener('error', () => {
+  showToast('Something went wrong — press Reset if needed.', 3500);
+});
+window.addEventListener('unhandledrejection', () => {
+  showToast('An action could not complete.', 3000);
+});
+
+initTranslations();
+populateDatalists();
+render();
+</script>
+</body>
+</html>
