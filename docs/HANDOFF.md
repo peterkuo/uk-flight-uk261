@@ -55,3 +55,5 @@ node C:\projects\webApp\webapp-kit\tools\publish-app.mjs uk-flight-uk261 --publi
 - 內建機場字典涵蓋 110+ 座主要英國、EEA 與長途機場；未收錄航點仍可手動點選距離級距（`≤ 1,500 km` / `1,500–3,500` / `> 3,500 km`）並自填航線名稱。
 - 現行 `gh` OAuth Token 權限僅含 `gist, read:org, repo`（無 `workflow` scope），故首版未納入 `.github/workflows/verify.yml` 以確保可順利推送至 GitHub；本機已跑完完整 `verify.mjs`、`stability-lint` 與 `stability-smoke`。日後若補充 `workflow` 權限可再補回 GitHub Actions 工作流程。
 - 實機待測：iPhone Safari / Android Chrome 加入主畫面後圖示名稱與離線獨立開啟實測。
+
+- 2026-12-27 (v002): 依 R105/R154 補齊 `[hidden] { display: none !important; }` / `#toast:not(:popover-open):not(.show)` 防護，`stability-lint` 0 錯誤與 `stability-smoke` 8/8 通過。

@@ -571,6 +571,7 @@ pre {
   align-items: center;
   gap: 10px;
 }
+#toast:not(:popover-open):not(.show) { display: none; }
 
 #toast:popover-open,
 #toast.show {

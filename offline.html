@@ -585,6 +585,7 @@ pre {
   align-items: center;
   gap: 10px;
 }
+#toast:not(:popover-open):not(.show) { display: none; }
 
 #toast:popover-open,
 #toast.show {
@@ -867,7 +868,7 @@ SOFTWARE.</pre></details>
     <button id="toastUndo" type="button" hidden>Undo</button>
   </div>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 'use strict';
