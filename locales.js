@@ -37,7 +37,8 @@ const messages = {
     "copyFallback": "Press Ctrl+C / ⌘C to copy the selected letter.",
     "sharedEstimate": "Estimate link copied (no personal details included).",
     "resetDone": "Form reset.",
-    "undo": "Undo"
+    "undo": "Undo",
+    "shareApp": "Share this app"
   }
 };
 
