@@ -1,0 +1,59 @@
+{
+  "version": "1.0.0",
+  "sourceVersion": "calculator-kit-1.1.0",
+  "shared": [
+    "calc-kit.js",
+    "tools/calculator-kit/calc-kit.css",
+    "tools/calculator-kit/runtime/json-schema-check.mjs",
+    "tools/calculator-kit/runtime/numeric.mjs",
+    "tools/calculator-kit/runtime/calendar.mjs",
+    "tools/calculator-kit/runtime/guardrails.mjs",
+    "tools/calculator-kit/runtime/primitives.mjs",
+    "tools/calculator-kit/runtime/validate.mjs",
+    "tools/calculator-kit/runtime/engine.mjs",
+    "tools/calculator-kit/runtime/runtime-ui.mjs"
+  ],
+  "artifacts": [
+    "calc-descriptor.js",
+    "tools/calculator-kit/descriptor.json",
+    "tools/calculator-kit/calculator-kit.lock.json",
+    "tools/oracles/index.json"
+  ],
+  "checks": {
+    "amountInput": {
+      "kind": "amount",
+      "basis": "UK261-DIST-AMOUNT-001: Whole non-negative great-circle distance in km (0..25000)",
+      "regional": true
+    },
+    "passengersField": {
+      "kind": "field",
+      "basis": "UK261-PAX-FIELD-001: Passenger count must be integer 1..9; invalid retracts payout",
+      "regional": true
+    },
+    "distanceKmField": {
+      "kind": "field",
+      "basis": "UK261-DIST-FIELD-001: Invalid distanceKm retracts payout; blank falls back to manual distanceBand",
+      "regional": true
+    },
+    "distance1500Boundary": {
+      "kind": "boundary",
+      "basis": "UK261-DIST-1500: Short-haul vs medium-haul boundary at 1,500 km inclusive",
+      "regional": true
+    },
+    "distance3500Boundary": {
+      "kind": "boundary",
+      "basis": "UK261-DIST-3500: Medium-haul vs long-haul boundary at 3,500 km inclusive (non-intra-UK/EEA)",
+      "regional": true
+    },
+    "delayBandLongBoundary": {
+      "kind": "boundary",
+      "basis": "UK261-DELAY-LONG-3H-4H: Long-haul delay tier jump (£0 -> £260 -> £520)",
+      "regional": true
+    },
+    "cancelNoticeBoundary": {
+      "kind": "boundary",
+      "basis": "UK261-CANCEL-NOTICE-14D: Cancellation notice 14-day threshold",
+      "regional": true
+    }
+  }
+}

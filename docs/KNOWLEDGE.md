@@ -16,3 +16,4 @@
 
 ## 📥 近期收件區
 - 2026-12-26：完成初版建置與法規引擎設計（UK261 £220/£260/£350/£520、EU261 €250/€300/€400/€600、*Jet2 v Huzar* & *Lipton v BA CityFlyer* [2024] UKSC 24）。
+- 2027-01-01（`v004`）：完成 A 軌 `calculator-kit` 1.1.0 同位取代（`LAW_META` + `reviewDue: 2027-04-01` 黃條預警、19 筆獨立 Oracle、2,100 組三方對拍、修正 `agencyFeeSaved` IEEE-754 浮點誤差 `£330: 115→116`、`£350: 122→123`）；另踩到 `p03Logic.compare` 將 enum 字串 `"unknown"` 誤判為 Kleene UNKNOWN 之母版坑，本案以 `lookup.exact`（`reasonFlags`）安全繞過，待共用庫修復。

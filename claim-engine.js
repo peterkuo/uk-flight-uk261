@@ -1,6 +1,27 @@
 'use strict';
 
 (function (root) {
+  const _kit = root.CalculatorKit || (typeof require === 'function' ? require('./calc-kit.js') : null);
+  const _descriptor = root.CalculatorDescriptor || (typeof require === 'function' ? require('./calc-descriptor.js') : null);
+  if (!_kit || !_descriptor) {
+    throw new Error('Missing calculator-kit runtime (calc-kit.js / calc-descriptor.js)');
+  }
+  const _engine = _kit.createCalculatorEngine(_descriptor);
+
+  // Mirrors tools/calculator-kit/descriptor.json LAW_META (verified by tools/verify.mjs)
+  const LAW_META = Object.freeze({
+    region: 'GB',
+    jurisdiction: 'GB-UK-CAA',
+    taxYear: 2026,
+    effectiveFrom: '2021-01-01',
+    effectiveTo: '2026-12-31',
+    reviewDue: '2027-04-01',
+    authority: 'UK Civil Aviation Authority (CAA) · SI 2019/278',
+    officialUrl: 'https://www.caa.co.uk/passengers-and-public/resolving-travel-problems/delays-and-cancellations/delays/',
+    checkedAt: '2026-12-31',
+    timeZone: 'Europe/London'
+  });
+
   const AIRPORTS = {
     // United Kingdom (GB)
     LHR: ['London Heathrow', 51.4700, -0.4543, 'uk'],
@@ -194,68 +215,71 @@
     const paxRaw = Number.parseInt(input.passengers, 10);
     const passengers = Number.isFinite(paxRaw) ? Math.max(1, Math.min(9, paxRaw)) : 1;
 
-    const basePerPerson = rateSet[distanceBand];
+    const distanceKmNum = Number(input.distanceKm);
+    const hasDistanceKm = Number.isFinite(distanceKmNum) && distanceKmNum > 0;
+    const distanceKm = hasDistanceKm ? Math.min(25000, Math.round(distanceKmNum)) : 0;
+    const intraUkOrEea = Boolean(input.intraUkOrEea);
+
+    const evalRes = _engine.evaluate({
+      regime,
+      scope,
+      disruption,
+      delayBand,
+      cancelNotice,
+      cancelReroute,
+      distanceBand,
+      distanceKm: String(distanceKm),
+      intraUkOrEea,
+      reason,
+      passengers: String(passengers)
+    });
+    if (!evalRes.actionsAllowed || !evalRes.snapshot) {
+      throw new Error('calculator-kit evaluation failed: ' + (evalRes.reason || evalRes.status));
+    }
+
+    const out = evalRes.snapshot.outputs;
+    const effectiveDistanceBand = out.effectiveDistanceBand;
+    const statusCode = out.statusCode;
+    const eligible = Boolean(out.eligible);
+    const halfApplied = Boolean(out.halfApplied);
+    const basePerPerson = _kit.toSafeIntegerOrThrow(out.basePerPerson);
+    const perPerson = _kit.toSafeIntegerOrThrow(out.perPerson);
+    const total = _kit.toSafeIntegerOrThrow(out.total);
+    const agencyFeeSaved = _kit.toSafeIntegerOrThrow(out.agencyFeeSaved);
     const regName = regime === 'uk261' ? 'UK261' : 'EU261';
 
-    let eligible = true;
-    let halfApplied = false;
-    let statusCode = 'eligible_full';
     let legalBasis = '';
     let summary = '';
 
-    if (scope === 'arrive_non_covered') {
-      eligible = false;
-      statusCode = 'ineligible_scope';
+    if (statusCode === 'ineligible_scope') {
       legalBasis = regName + ' Art. 3(1)';
       summary = 'Arrivals from outside the ' + (regime === 'uk261' ? 'UK' : 'EU/EEA') +
         ' on a non-UK/non-EU operating carrier are not covered by ' + regName + ' fixed compensation.';
-    } else if (reason === 'extraordinary') {
-      eligible = false;
-      statusCode = 'ineligible_extraordinary';
+    } else if (statusCode === 'ineligible_extraordinary') {
       legalBasis = regName + ' Art. 5(3)';
       summary = 'Genuine extraordinary circumstances (e.g. severe weather or ATC shutdown) normally exempt fixed compensation, though Art. 9 care & assistance expenses remain claimable.';
-    } else if (disruption === 'delay') {
-      if (delayBand === 'under3') {
-        eligible = false;
-        statusCode = 'ineligible_delay';
-        legalBasis = regName + ' Art. 6 & Art. 7';
-        summary = 'Fixed monetary compensation requires an arrival delay of at least 3 hours at your final destination.';
-      } else if (delayBand === '3to4' && distanceBand === 'long') {
-        halfApplied = true;
-        statusCode = 'eligible_half';
-        legalBasis = regName + ' Art. 7(2)(c)';
-        summary = 'Long-haul flights (>3,500 km) delayed between 3 and 4 hours on arrival qualify for 50% statutory compensation.';
-      } else {
-        statusCode = 'eligible_full';
-        legalBasis = regName + ' Art. 7(1)(' + (distanceBand === 'short' ? 'a' : distanceBand === 'medium' ? 'b' : 'c') + ')';
-        summary = 'Arrival delay of ' + (delayBand === '4plus' ? '4+ hours' : '3+ hours') + ' qualifies for full ' + regName + ' statutory compensation.';
-      }
+    } else if (statusCode === 'ineligible_delay') {
+      legalBasis = regName + ' Art. 6 & Art. 7';
+      summary = 'Fixed monetary compensation requires an arrival delay of at least 3 hours at your final destination.';
+    } else if (statusCode === 'eligible_half' && disruption === 'delay') {
+      legalBasis = regName + ' Art. 7(2)(c)';
+      summary = 'Long-haul flights (>3,500 km) delayed between 3 and 4 hours on arrival qualify for 50% statutory compensation.';
+    } else if (statusCode === 'eligible_full' && disruption === 'delay') {
+      legalBasis = regName + ' Art. 7(1)(' + (effectiveDistanceBand === 'short' ? 'a' : effectiveDistanceBand === 'medium' ? 'b' : 'c') + ')';
+      summary = 'Arrival delay of ' + (delayBand === '4plus' ? '4+ hours' : '3+ hours') + ' qualifies for full ' + regName + ' statutory compensation.';
+    } else if (statusCode === 'ineligible_notice') {
+      legalBasis = regName + ' Art. 5(1)(c)(i)';
+      summary = 'Cancellations notified at least 14 days before departure do not qualify for fixed statutory compensation (refund or rerouting under Art. 8 still applies).';
+    } else if (statusCode === 'ineligible_reroute') {
+      legalBasis = regName + ' Art. 5(1)(c)';
+      summary = 'Rerouting arrived within the statutory notice-and-timing exemption window, so fixed compensation does not apply.';
+    } else if (statusCode === 'eligible_half') {
+      legalBasis = regName + ' Art. 5(1)(c) & Art. 7(2)';
+      summary = 'Cancelled flight with rerouted arrival inside the Art. 7(2) threshold qualifies for 50% statutory compensation.';
     } else {
-      if (cancelNotice === '14plus') {
-        eligible = false;
-        statusCode = 'ineligible_notice';
-        legalBasis = regName + ' Art. 5(1)(c)(i)';
-        summary = 'Cancellations notified at least 14 days before departure do not qualify for fixed statutory compensation (refund or rerouting under Art. 8 still applies).';
-      } else if (cancelReroute === 'exempt') {
-        eligible = false;
-        statusCode = 'ineligible_reroute';
-        legalBasis = regName + ' Art. 5(1)(c)';
-        summary = 'Rerouting arrived within the statutory notice-and-timing exemption window, so fixed compensation does not apply.';
-      } else if (cancelReroute === 'half') {
-        halfApplied = true;
-        statusCode = 'eligible_half';
-        legalBasis = regName + ' Art. 5(1)(c) & Art. 7(2)';
-        summary = 'Cancelled flight with rerouted arrival inside the Art. 7(2) threshold qualifies for 50% statutory compensation.';
-      } else {
-        statusCode = 'eligible_full';
-        legalBasis = regName + ' Art. 5(1)(c) & Art. 7(1)(' + (distanceBand === 'short' ? 'a' : distanceBand === 'medium' ? 'b' : 'c') + ')';
-        summary = 'Short-notice cancellation without qualifying timely rerouting entitles each passenger to full statutory compensation.';
-      }
+      legalBasis = regName + ' Art. 5(1)(c) & Art. 7(1)(' + (effectiveDistanceBand === 'short' ? 'a' : effectiveDistanceBand === 'medium' ? 'b' : 'c') + ')';
+      summary = 'Short-notice cancellation without qualifying timely rerouting entitles each passenger to full statutory compensation.';
     }
-
-    const perPerson = !eligible ? 0 : halfApplied ? Math.round(basePerPerson / 2) : basePerPerson;
-    const total = perPerson * passengers;
-    const agencyFeeSaved = Math.round(total * 0.35);
 
     return {
       regime,
@@ -265,7 +289,7 @@
       delayBand,
       cancelNotice,
       cancelReroute,
-      distanceBand,
+      distanceBand: effectiveDistanceBand,
       reason,
       passengers,
       eligible,
@@ -278,7 +302,9 @@
       agencyFeeSaved,
       statusCode,
       legalBasis,
-      summary
+      summary,
+      ruleSetId: evalRes.ruleSetId,
+      engineVersion: _kit.ENGINE_VERSION
     };
   }
 
@@ -389,7 +415,27 @@
     return lines.join('\n');
   }
 
-  const api = { AIRPORTS, AIRLINES, RATES, haversineKm, calculateClaim, buildClaimLetter };
+  function checkReviewDue(now) {
+    return _kit.checkLawReviewDue(LAW_META, now instanceof Date ? now : new Date());
+  }
+
+  function evaluateRaw(rawInputs, options) {
+    return _engine.evaluate(rawInputs, options);
+  }
+
+  const api = {
+    LAW_META,
+    DESCRIPTOR: _descriptor,
+    ENGINE_VERSION: _kit.ENGINE_VERSION,
+    AIRPORTS,
+    AIRLINES,
+    RATES,
+    haversineKm,
+    calculateClaim,
+    evaluateRaw,
+    checkReviewDue,
+    buildClaimLetter
+  };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.UK261Engine = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

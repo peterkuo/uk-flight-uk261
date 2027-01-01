@@ -37,7 +37,8 @@ test('one portable file with same version and full license', () => {
   assert.ok(html.includes(read('LICENSE').trimEnd()));
   assert.match(read('version.js').trim(), /^const RELEASE = 'v(?:\d{3}|[1-9]\d{3,})';$/);
   assert.ok(html.includes(read('version.js').trim()));
-  const stripped = html.replace(/<a id="feedback" href="https:\/\/peterkuo\.github\.io\/webApps\/feedback\/\?[^"]*" target="_blank" rel="noopener noreferrer" data-text="feedback">[^<]*<\/a>/g, '');
+  assert.equal(html.split("<a id=\"moreApps\" href=\"https://peterkuo.github.io/webApps/\" target=\"_blank\" rel=\"noopener noreferrer\">Web Apps ↗</a>").length, 2);
+  const stripped = html.replace("<a id=\"moreApps\" href=\"https://peterkuo.github.io/webApps/\" target=\"_blank\" rel=\"noopener noreferrer\">Web Apps ↗</a>", '').replace(/<a id="feedback" href="https:\/\/peterkuo\.github\.io\/webApps\/feedback\/\?[^"]*" target="_blank" rel="noopener noreferrer" data-text="feedback">[^<]*<\/a>/g, '');
   assert.doesNotMatch(stripped, /(?:href|src)\s*=|goatcounter|google-site-verification/i);
   assert.match(html, /id="feedback" href="https:\/\/peterkuo\.github\.io\/webApps\/feedback\/\?app=uk-flight-uk261&amp;lang=en"/);
   assert.doesNotMatch(read('style.css'), /@import\b|url\(/i);
@@ -386,4 +387,31 @@ test('UK261 / EU261 statutory calculation & letter generation', () => {
   assert.match(letter, /British Airways/);
   assert.match(letter, /Lipton v BA CityFlyer/);
   assert.match(letter, /Jet2\.com Ltd v Huzar/);
+});
+
+test('calculator-kit LAW_META parity, reviewDue notice, and 3-way differential suite', async () => {
+  const desc = JSON.parse(read('tools/calculator-kit/descriptor.json'));
+  for (const k of ['region', 'taxYear', 'effectiveFrom', 'reviewDue', 'authority', 'officialUrl', 'timeZone']) {
+    assert.equal(engine.LAW_META[k], desc.LAW_META[k], 'LAW_META mismatch: ' + k);
+  }
+  assert.equal(engine.checkReviewDue(new Date('2027-04-01T12:00:00Z')).due, false);
+  assert.equal(engine.checkReviewDue(new Date('2027-04-02T12:00:00Z')).due, true);
+  // Corrected IEEE-754 agencyFeeSaved HALF_UP values
+  assert.equal(engine.calculateClaim({ regime: 'uk261', distanceBand: 'medium', delayBand: '4plus', passengers: 1 }).agencyFeeSaved, 123);
+  assert.equal(engine.calculateClaim({ regime: 'uk261', disruption: 'cancel', cancelNotice: 'under7', cancelReroute: 'half', distanceBand: 'short', passengers: 3 }).agencyFeeSaved, 116);
+  // Reason enum literal "unknown" must evaluate cleanly (not Kleene-propagated)
+  const unk = engine.calculateClaim({ regime: 'uk261', distanceBand: 'long', delayBand: '4plus', reason: 'unknown', passengers: 1 });
+  assert.equal(unk.eligible, true);
+  assert.equal(unk.total, 520);
+  // Share fragment from calculator-kit snapshot must exclude PII
+  const raw = engine.evaluateRaw({ regime: 'uk261', distanceBand: 'long', delayBand: '4plus', passengers: '2' });
+  assert.equal(raw.actionsAllowed, true);
+  assert.doesNotMatch(raw.snapshot.shareFragment, /passengerName|bookingRef|flightNumber|contact|pnr/i);
+  // Execute full 2,100-case 3-way differential, invariant, mutation, and migration suite
+  const { execFileSync } = await import('node:child_process');
+  const out = JSON.parse(execFileSync(process.execPath, ['tools/differential-test.mjs'], { encoding: 'utf8' }));
+  assert.equal(out.regressions, 0);
+  assert.equal(out.unresolved, 0);
+  assert.ok(out.totalCases >= 1000, 'Expected >= 1,000 differential cases');
+  assert.equal(out.mutationsCaught, 6);
 });

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html data-region="GB" lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -17,6 +17,8 @@
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc-kit.js"></script>
+  <script defer src="./calc-descriptor.js"></script>
   <script defer src="./claim-engine.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
@@ -52,6 +54,7 @@
       </div>
       <p class="status-note" id="statusSummary">Arrival delay of 4+ hours qualifies for full UK261 statutory compensation.</p>
       <p class="disclaimer-line">Reference only — based on retained UK261 (SI 2019/278) &amp; Regulation (EC) 261/2004. Not formal legal advice.</p>
+      <p id="lawReviewBanner" class="review-banner" role="status" hidden></p>
     </section>
 
     <div class="workspace">
@@ -125,9 +128,9 @@
             <button type="button" class="seg-btn active" data-group="distanceBand" data-val="long">&gt; 3,500 km</button>
           </div>
           <div class="iata-row">
-            <input id="fromAirport" type="text" list="airportList" maxlength="3" placeholder="From (e.g. LHR)" aria-label="Departure airport IATA code" autocomplete="off">
+            <input id="fromAirport" type="text" list="airportList" maxlength="3" placeholder="e.g. LHR" aria-label="Departure airport IATA code" autocomplete="off">
             <span class="iata-arrow" aria-hidden="true">→</span>
-            <input id="toAirport" type="text" list="airportList" maxlength="3" placeholder="To (e.g. JFK)" aria-label="Arrival airport IATA code" autocomplete="off">
+            <input id="toAirport" type="text" list="airportList" maxlength="3" placeholder="e.g. JFK" aria-label="Arrival airport IATA code" autocomplete="off">
           </div>
         </div>
 
@@ -261,12 +264,14 @@
     <p data-text="installAndroid"></p>
     <!-- /web:install -->
     <footer>
+      <p class="help-share-row"><button type="button" id="helpShareApp" class="help-share-app" data-text="shareApp">Share this app</button></p>
       <p data-text="author"></p>
       <div class="footer-links">
         <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=uk-flight-uk261&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
         <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
       </div>
     </footer>
+    <p><a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer">Web Apps ↗</a></p>
   </dialog>
 
   <div id="toast" popover="manual" role="status" aria-live="polite">

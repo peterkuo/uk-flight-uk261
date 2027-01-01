@@ -60,6 +60,7 @@ function defaultState() {
     cancelNotice: 'under7',
     cancelReroute: 'full',
     distanceBand: 'long',
+    intraUkOrEea: false,
     reason: 'airline',
     passengers: 1,
     fromAirport: '',
@@ -93,8 +94,14 @@ function sanitizeState(raw) {
   for (const k of ['fromAirport', 'toAirport', 'airline', 'flightNumber', 'flightDate', 'bookingRef', 'passengerName', 'contact', 'route', 'scheduledArrival', 'actualArrival']) {
     if (typeof raw[k] === 'string') base[k] = raw[k].slice(0, 120);
   }
-  const km = Number(raw.distanceKm);
+  const km = Number.isFinite(Number(raw.distanceKm)) ? Number(raw.distanceKm) : NaN;
   if (Number.isFinite(km) && km > 0 && km < 25000) base.distanceKm = Math.round(km);
+  if (typeof raw.intraUkOrEea === 'boolean') {
+    base.intraUkOrEea = raw.intraUkOrEea;
+  } else if (base.fromAirport && base.toAirport) {
+    const calc = UK261Engine.haversineKm(base.fromAirport, base.toAirport);
+    if (calc) base.intraUkOrEea = calc.intraUkOrEea;
+  }
   return base;
 }
 
@@ -203,8 +210,32 @@ function syncControlsFromState() {
   el('kmReadout').textContent = state.distanceKm ? state.distanceKm.toLocaleString('en-GB') + ' km' : '';
 }
 
+function renderLawReviewBanner() {
+  const banner = el('lawReviewBanner');
+  if (!banner || !UK261Engine?.checkReviewDue) return;
+  const notice = UK261Engine.checkReviewDue(new Date());
+  if (notice && notice.due) {
+    banner.textContent = 'Statutory rules passed review date ' + UK261Engine.LAW_META.reviewDue + '. Calculations stay open — confirm current CAA rates before sending a claim.';
+    banner.hidden = false;
+  } else {
+    banner.textContent = '';
+    banner.hidden = true;
+  }
+}
+
 function render() {
   syncControlsFromState();
+  renderLawReviewBanner();
+  const unknown = !!(state.fromAirport || state.toAirport) && !UK261Engine.haversineKm(state.fromAirport, state.toAirport);
+  for (const id of ['copyBtn', 'downloadTxtBtn', 'shareBtn']) el(id).disabled = unknown;
+  if (unknown) {
+    state.route = '';
+    el('payoutTotal').textContent = '—';
+    for (const id of ['payoutSub', 'agencyNote', 'legalBasis', 'letterPreview']) el(id).textContent = '';
+    el('statusSummary').textContent = 'Unknown route. Check both airports or clear both and choose a distance band.';
+    saveState();
+    return;
+  }
   const claim = UK261Engine.calculateClaim(state);
   const totalStr = claim.symbol + claim.total.toLocaleString('en-GB');
   const perStr = claim.symbol + claim.perPerson.toLocaleString('en-GB');
@@ -240,10 +271,13 @@ function updateAirportDistance() {
   const calc = UK261Engine.haversineKm(from, to);
   if (calc) {
     state.distanceKm = calc.km;
+    state.intraUkOrEea = calc.intraUkOrEea;
     state.distanceBand = calc.band;
     state.route = calc.fromName + ' (' + from + ') to ' + calc.toName + ' (' + to + ')';
   } else {
     state.distanceKm = null;
+    state.intraUkOrEea = false;
+    state.route = '';
   }
   render();
 }
@@ -253,7 +287,10 @@ for (const btn of document.querySelectorAll('.seg-btn')) {
     const grp = btn.dataset.group;
     const val = btn.dataset.val;
     state[grp] = val;
-    if (grp === 'distanceBand') state.distanceKm = null;
+    if (grp === 'distanceBand') {
+      state.distanceKm = null;
+      state.intraUkOrEea = false;
+    }
     render();
   };
 }
@@ -296,6 +333,7 @@ el('exampleBtn').onclick = () => {
     fromAirport: 'LHR',
     toAirport: 'JFK',
     distanceKm: 5540,
+    intraUkOrEea: false,
     airline: 'British Airways',
     flightNumber: 'BA117',
     flightDate: '2026-10-18',
@@ -328,9 +366,9 @@ el('resetBtn').onclick = () => {
 
 el('copyBtn').onclick = async () => {
   const text = el('letterPreview').textContent || '';
-  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+  if (navigator.clipboard?.writeText || typeof document.execCommand === 'function') {
     try {
-      await navigator.clipboard.writeText(text);
+      await copyTextWithFallback(text);
       showToast(messages.en.copiedLetter);
       return;
     } catch {}
@@ -394,9 +432,9 @@ el('shareBtn').onclick = async () => {
     }
   }
   const payload = summaryText + '\n' + shareUrl;
-  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+  if (navigator.clipboard?.writeText || typeof document.execCommand === 'function') {
     try {
-      await navigator.clipboard.writeText(payload);
+      await copyTextWithFallback(payload);
       showToast(messages.en.sharedEstimate);
       return;
     } catch {}
@@ -426,3 +464,38 @@ window.addEventListener('unhandledrejection', () => {
 initTranslations();
 populateDatalists();
 render();
+
+async function copyTextWithFallback(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return;
+  } catch (error) {
+    const focus = document.activeElement;
+    const field = document.createElement('textarea');
+    field.value = text;
+    field.readOnly = true;
+    field.style.cssText = 'position:fixed;top:0;left:0;opacity:0;pointer-events:none';
+    try {
+      (document.querySelector('dialog:modal') || document.body).append(field);
+      field.select();
+      if (!document.execCommand('copy')) throw error;
+    } finally {
+      field.remove();
+      focus?.focus({ preventScroll: true });
+    }
+  }
+}
+
+;(() => {
+  const b = typeof document !== 'undefined' && document.getElementById('helpShareApp');
+  if (!b || b.dataset.boundShareApp) return;
+  b.dataset.boundShareApp = '1';
+  b.addEventListener('click', async () => {
+    const u = (location.protocol === 'http:' || location.protocol === 'https:') ? (location.origin + location.pathname) : location.href;
+    const title = document.title || '';
+    try {
+      if (navigator.share) { await navigator.share({ title, url: u }); return; }
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await copyTextWithFallback(u); showToast('App link copied.'); } catch { showToast(u, 3000); }
+  });
+})();

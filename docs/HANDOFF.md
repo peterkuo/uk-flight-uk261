@@ -57,3 +57,20 @@ node C:\projects\webApp\webapp-kit\tools\publish-app.mjs uk-flight-uk261 --publi
 - 實機待測：iPhone Safari / Android Chrome 加入主畫面後圖示名稱與離線獨立開啟實測。
 
 - 2026-12-27 (v002): 依 R105/R154 補齊 `[hidden] { display: none !important; }` / `#toast:not(:popover-open):not(.show)` 防護，`stability-lint` 0 錯誤與 `stability-smoke` 8/8 通過。
+
+- 2026-12-29 v003 本機候選修正 UK-FLIGHT-UK261-P1-001 無效航點沿用既有信件航線與級距 / UK-FLIGHT-UK261-P3-001 說明缺少作品目錄入口。原例、恢復、離線與工具檢查見 T3 wave2 回條。未提交、未發布，待獨立複驗。
+
+- T3 phase9 v003，本機靜態修正 css-top-gap-double-safe-area、clipboard-missing-execcommand、missing-data-region。網頁與離線測試見 phase9/T3/uk-flight-uk261.json。LAW_META 與複核提示待查證，未找到原有 reviewDue，未推定日期或更動公式。未提交或發布，待獨立複驗。
+
+## 2027-01-01 `v004 · Beta` — A 軌 `calculator-kit` 同位取代完成
+- **架構換代**：依 `docs/LAW-SPEC.md`（`R0-VERIFIED`，`reviewDue: 2027-04-01`）獨立撰寫 `tools/calculator-kit/descriptor.json` 與 `tools/oracles/index.json`（19 筆獨立 Oracle、7 筆 R230 probes），編譯產出根目錄 `calc-kit.js`、`calc-descriptor.js` 與 16 份 lockfile-hashed 產物，並保留 `tools/oracles/legacy-claim-engine.baseline.cjs` 作為舊引擎基準。
+- **零功能閹割與修復**：完整承接 114 座離線機場 Haversine（含 70 組 UK/EEA >3,500 km 封頂 £350）、正式英式索賠信、T3 wave2 無效航點防護、T3 phase9 clipboard fallback、`origin/main` `d0ab3ee`（`#helpShareApp`，並將 `window.prompt` 改為 `showToast` 以通過 R099）與 `43fed69`（`history/v002.html`、`history/index.json`）。`docs/PARITY-MATRIX.md` 記錄全部 12 項；並透過 `BigInt HALF_UP` 修正舊版 IEEE-754 浮點誤差（`agencyFeeSaved`: `£330: 115→116`、`£350: 122→123`，共 58 筆）。
+- **母版踩坑紀錄（待共用庫修復）**：`calculator-kit` `primitives.mjs` 的 `p03Logic.compare` 會把 enum 字串 `"unknown"` 誤當 Kleene 3-valued UNKNOWN（`reason: ["airline","unknown","extraordinary"]` 導致 `invalid-calculation`）。本案在不改動 `webapp-kit` 前提下，於 `descriptor.json` 改用 `lookup.exact`（`params.uk261_2026.reasonFlags`）繞過；`uk-flight-uk261` 尚未在 `audit.mjs` enroll，故未強行 enroll，請共用庫窗口另行修補 `p03Logic.compare`。
+- **儲存遷移與版號**：保留 `uk-flight-uk261.state.v1`（`schemaVersion: 1`），`sanitizeState` 會自動以 `haversineKm` 補回舊版缺漏的 `intraUkOrEea`（已於 `file://offline.html` 實測 `EDI→LCA` £700 無損還原）；`sw.js` 補入 `./calc-kit.js`、`./calc-descriptor.js`；`version.js` 進版為 `v004`。
+- **雙端與全自動驗收**：
+  - `node tools/check-law-spec.mjs uk-flight-uk261 --require-r0-verified`：PASS（`R0-VERIFIED`）
+  - `node tools/differential-test.mjs`：19/19 Oracles、2,100 組三方對拍（2,042 matched / 58 legacy float bugs fixed / 0 regressions / 0 unresolved）、70/70 intra-UK/EEA >3,500 km、6/6 mutations caught、migration & rollback PASS
+  - `node --test tools/verify.mjs`：20/20 PASS
+  - `node tools/verify-calc-app.mjs uk-flight-uk261 --require-law-spec --smoke`：PASS（19 Oracles / 7 R230 checks / `stability-lint --strict` 0 error, 0 warn / `stability-smoke` 8/8 gates）
+  - 桌機 `1280×800`（`hdrH: 44px`）與手機 `390×844`（`hdrH: 55px`、全按鈕 `≥44×44px`、`tinyButtons: []`）截圖自評 94/100（0 P0/P1）。
+- **公開清單與發布狀態**：合併 `origin/main`（`d0ab3ee` + `43fed69`）後推送 `v004`，並投遞 `directory-queue`（`--sync --queue`）；實機待測仍含 `https://peterkuo.github.io/uk-flight-uk261/` 與 iOS/Android 加入主畫面。

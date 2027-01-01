@@ -1,0 +1,722 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "uk-flight-uk261",
+  "cases": [
+    {
+      "id": "LAW-SPEC-01-SHORT-1000KM-3H5",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "uk261-2021-2026",
+      "sourceRefs": [
+        "UK-CAA-S1",
+        "docs/LAW-SPEC.md#Case-1"
+      ],
+      "input": {
+        "regime": "uk261",
+        "scope": "depart_covered",
+        "disruption": "delay",
+        "delayBand": "3to4",
+        "distanceKm": "1000",
+        "intraUkOrEea": false,
+        "reason": "airline",
+        "passengers": "1"
+      },
+      "expected": {
+        "effectiveDistanceBand": "short",
+        "statusCode": "eligible_full",
+        "eligible": true,
+        "halfApplied": false,
+        "perPerson": "220",
+        "total": "220",
+        "agencyFeeSaved": "77"
+      },
+      "derivation": [
+        "1,000 km <= 1,500 km -> short band",
+        "delay 3.5h >= 3h, airline fault -> full UK261 Art. 7(1)(a) = £220",
+        "35% agency saving = round_half_up(220 * 35 / 100) = £77"
+      ]
+    },
+    {
+      "id": "LAW-SPEC-02-MEDIUM-2500KM-3H5",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "uk261-2021-2026",
+      "sourceRefs": [
+        "UK-CAA-S1",
+        "docs/LAW-SPEC.md#Case-2"
+      ],
+      "input": {
+        "regime": "uk261",
+        "scope": "depart_covered",
+        "disruption": "delay",
+        "delayBand": "3to4",
+        "distanceKm": "2500",
+        "intraUkOrEea": false,
+        "reason": "airline",
+        "passengers": "1"
+      },
+      "expected": {
+        "effectiveDistanceBand": "medium",
+        "statusCode": "eligible_full",
+        "eligible": true,
+        "halfApplied": false,
+        "perPerson": "350",
+        "total": "350",
+        "agencyFeeSaved": "123"
+      },
+      "derivation": [
+        "1,500 < 2,500 km <= 3,500 km -> medium band",
+        "delay 3.5h >= 3h -> full UK261 Art. 7(1)(b) = £350",
+        "35% agency saving = round_half_up(350 * 35 / 100) = round_half_up(122.5) = £123"
+      ]
+    },
+    {
+      "id": "LAW-SPEC-03-LONG-5000KM-4H5",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "uk261-2021-2026",
+      "sourceRefs": [
+        "UK-CAA-S1",
+        "docs/LAW-SPEC.md#Case-3"
+      ],
+      "input": {
+        "regime": "uk261",
+        "scope": "depart_covered",
+        "disruption": "delay",
+        "delayBand": "4plus",
+        "distanceKm": "5000",
+        "intraUkOrEea": false,
+        "reason": "airline",
+        "passengers": "1"
+      },
+      "expected": {
+        "effectiveDistanceBand": "long",
+        "statusCode": "eligible_full",
+        "eligible": true,
+        "halfApplied": false,
+        "perPerson": "520",
+        "total": "520",
+        "agencyFeeSaved": "182"
+      },
+      "derivation": [
+        "5,000 km > 3,500 km (non-intra-UK/EEA) -> long band",
+        "delay 4.5h >= 4h -> full UK261 Art. 7(1)(c) = £520",
+        "35% agency saving = round_half_up(520 * 35 / 100) = £182"
+      ]
+    },
+    {
+      "id": "LAW-SPEC-04-LONG-5000KM-3H5-HALF",
+      "kind": "boundary",
+      "origin": "official-example",
+      "ruleVersion": "uk261-2021-2026",
+      "sourceRefs": [
+        "UK-CAA-S1",
+        "docs/LAW-SPEC.md#Case-4"
+      ],
+      "input": {
+        "regime": "uk261",
+        "scope": "depart_covered",
+        "disruption": "delay",
+        "delayBand": "3to4",
+        "distanceKm": "5000",
+        "intraUkOrEea": false,
+        "reason": "airline",
+        "passengers": "1"
+      },
+      "expected": {
+        "effectiveDistanceBand": "long",
+        "statusCode": "eligible_half",
+        "eligible": true,
+        "halfApplied": true,
+        "basePerPerson": "520",
+        "perPerson": "260",
+        "total": "260",
+        "agencyFeeSaved": "91"
+      },
+      "derivation": [
+        "5,000 km > 3,500 km -> long band",
+        "3h <= delay 3.5h < 4h -> UK261 Art. 7(2)(c) 50% reduction: 520 / 2 = £260",
+        "35% agency saving = 260 * 35 / 100 = £91"
+      ]
+    },
+    {
+      "id": "LAW-SPEC-05-LONG-5000KM-EXTRAORDINARY",
+      "kind": "boundary",
+      "origin": "official-example",
+      "ruleVersion": "uk261-2021-2026",
+      "sourceRefs": [
+        "UK-CAA-S2",
+        "docs/LAW-SPEC.md#Case-5"
+      ],
+      "input": {
+        "regime": "uk261",
+        "scope": "depart_covered",
+        "disruption": "delay",
+        "delayBand": "4plus",
+        "distanceKm": "5000",
+        "intraUkOrEea": false,
+        "reason": "extraordinary",
+        "passengers": "1"
+      },
+      "expected": {
+        "statusCode": "ineligible_extraordinary",
+        "eligible": false,
+        "halfApplied": false,
+        "perPerson": "0",
+        "total": "0",
+        "agencyFeeSaved": "0"
+      },
+      "derivation": [
+        "Extraordinary circumstance under Art. 5(3) exempts fixed cash compensation -> £0"
+      ]
+    },
+    {
+      "id": "UK261-BOUNDARY-1500KM",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "uk261-2021-2026",
+      "sourceRefs": [
+        "UK-CAA-S1"
+      ],
+      "input": {
+        "regime": "uk261",
+        "distanceKm": "1500",
+        "delayBand": "4plus",
+        "passengers": "1"
+      },
+      "expected": {
+        "effectiveDistanceBand": "short",
+        "perPerson": "220",
+        "total": "220"
+      },
+      "derivation": [
+        "Inclusive upper endpoint: 1,500 km <= 1,500 km -> short (£220)"
+      ]
+    },
+    {
+      "id": "UK261-BOUNDARY-1501KM",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "uk261-2021-2026",
+      "sourceRefs": [
+        "UK-CAA-S1"
+      ],
+      "input": {
+        "regime": "uk261",
+        "distanceKm": "1501",
+        "delayBand": "4plus",
+        "passengers": "1"
+      },
+      "expected": {
+        "effectiveDistanceBand": "medium",
+        "perPerson": "350",
+        "total": "350"
+      },
+      "derivation": [
+        "1,501 km > 1,500 km and <= 3,500 km -> medium (£350)"
+      ]
+    },
+    {
+      "id": "UK261-BOUNDARY-3500KM",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "uk261-2021-2026",
+      "sourceRefs": [
+        "UK-CAA-S1"
+      ],
+      "input": {
+        "regime": "uk261",
+        "distanceKm": "3500",
+        "delayBand": "4plus",
+        "passengers": "1"
+      },
+      "expected": {
+        "effectiveDistanceBand": "medium",
+        "perPerson": "350",
+        "total": "350"
+      },
+      "derivation": [
+        "Inclusive upper endpoint: 3,500 km <= 3,500 km -> medium (£350)"
+      ]
+    },
+    {
+      "id": "UK261-BOUNDARY-3501KM",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "uk261-2021-2026",
+      "sourceRefs": [
+        "UK-CAA-S1"
+      ],
+      "input": {
+        "regime": "uk261",
+        "distanceKm": "3501",
+        "delayBand": "4plus",
+        "intraUkOrEea": false,
+        "passengers": "1"
+      },
+      "expected": {
+        "effectiveDistanceBand": "long",
+        "perPerson": "520",
+        "total": "520"
+      },
+      "derivation": [
+        "3,501 km > 3,500 km and not intra-UK/EEA -> long (£520)"
+      ]
+    },
+    {
+      "id": "UK261-INTRA-UK-EEA-OVER-3500KM-CAP",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "uk261-2021-2026",
+      "sourceRefs": [
+        "Reg-EC-261-2004-Art-7-1-b",
+        "UK-CAA-S1"
+      ],
+      "input": {
+        "regime": "uk261",
+        "distanceKm": "3646",
+        "intraUkOrEea": true,
+        "delayBand": "4plus",
+        "passengers": "1"
+      },
+      "expected": {
+        "effectiveDistanceBand": "medium",
+        "perPerson": "350",
+        "total": "350"
+      },
+      "derivation": [
+        "EDI–LCA (3,646 km) is intra-UK/EEA > 1,500 km -> capped at medium tier (£350) under Art. 7(1)(b)"
+      ]
+    },
+    {
+      "id": "UK261-DELAY-UNDER-3H",
+      "kind": "boundary",
+      "origin": "official-example",
+      "ruleVersion": "uk261-2021-2026",
+      "sourceRefs": [
+        "UK-CAA-S1"
+      ],
+      "input": {
+        "regime": "uk261",
+        "distanceBand": "long",
+        "delayBand": "under3",
+        "passengers": "2"
+      },
+      "expected": {
+        "statusCode": "ineligible_delay",
+        "eligible": false,
+        "perPerson": "0",
+        "total": "0"
+      },
+      "derivation": [
+        "Delay < 3h at final destination does not trigger fixed compensation -> £0"
+      ]
+    },
+    {
+      "id": "UK261-SCOPE-NON-COVERED",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "uk261-2021-2026",
+      "sourceRefs": [
+        "UK-CAA-S2",
+        "SI-2019-278-Art-3"
+      ],
+      "input": {
+        "regime": "uk261",
+        "scope": "arrive_non_covered",
+        "distanceBand": "long",
+        "delayBand": "4plus",
+        "passengers": "3"
+      },
+      "expected": {
+        "statusCode": "ineligible_scope",
+        "eligible": false,
+        "perPerson": "0",
+        "total": "0"
+      },
+      "derivation": [
+        "Arrival from outside UK on non-UK/EU carrier is outside Art. 3(1) scope -> £0"
+      ]
+    },
+    {
+      "id": "UK261-CANCEL-UNDER7-FULL",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "uk261-2021-2026",
+      "sourceRefs": [
+        "UK-CAA-S2"
+      ],
+      "input": {
+        "regime": "uk261",
+        "disruption": "cancel",
+        "cancelNotice": "under7",
+        "cancelReroute": "full",
+        "distanceBand": "long",
+        "passengers": "2"
+      },
+      "expected": {
+        "statusCode": "eligible_full",
+        "eligible": true,
+        "halfApplied": false,
+        "perPerson": "520",
+        "total": "1040",
+        "agencyFeeSaved": "364"
+      },
+      "derivation": [
+        "Cancellation < 7 days without qualifying rerouting -> full £520 x 2 = £1,040",
+        "35% agency saving = 1040 * 35 / 100 = £364"
+      ]
+    },
+    {
+      "id": "UK261-CANCEL-7TO13-HALF",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "uk261-2021-2026",
+      "sourceRefs": [
+        "UK-CAA-S2"
+      ],
+      "input": {
+        "regime": "uk261",
+        "disruption": "cancel",
+        "cancelNotice": "7to13",
+        "cancelReroute": "half",
+        "distanceBand": "long",
+        "passengers": "1"
+      },
+      "expected": {
+        "statusCode": "eligible_half",
+        "eligible": true,
+        "halfApplied": true,
+        "perPerson": "260",
+        "total": "260"
+      },
+      "derivation": [
+        "Cancellation 7–13 days with Art. 7(2) rerouting window -> 50% of £520 = £260"
+      ]
+    },
+    {
+      "id": "UK261-CANCEL-7TO13-EXEMPT",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "uk261-2021-2026",
+      "sourceRefs": [
+        "UK-CAA-S2"
+      ],
+      "input": {
+        "regime": "uk261",
+        "disruption": "cancel",
+        "cancelNotice": "7to13",
+        "cancelReroute": "exempt",
+        "distanceBand": "long",
+        "passengers": "1"
+      },
+      "expected": {
+        "statusCode": "ineligible_reroute",
+        "eligible": false,
+        "perPerson": "0",
+        "total": "0"
+      },
+      "derivation": [
+        "Rerouted inside statutory exemption window -> £0"
+      ]
+    },
+    {
+      "id": "UK261-CANCEL-14PLUS-EXEMPT",
+      "kind": "boundary",
+      "origin": "official-example",
+      "ruleVersion": "uk261-2021-2026",
+      "sourceRefs": [
+        "UK-CAA-S2"
+      ],
+      "input": {
+        "regime": "uk261",
+        "disruption": "cancel",
+        "cancelNotice": "14plus",
+        "cancelReroute": "full",
+        "distanceBand": "long",
+        "passengers": "1"
+      },
+      "expected": {
+        "statusCode": "ineligible_notice",
+        "eligible": false,
+        "perPerson": "0",
+        "total": "0"
+      },
+      "derivation": [
+        "Cancellation notified >= 14 days prior -> exempt under Art. 5(1)(c)(i) -> £0"
+      ]
+    },
+    {
+      "id": "EU261-SHORT-MEDIUM-LONG",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "uk261-2021-2026",
+      "sourceRefs": [
+        "EU-YourEurope-EC261"
+      ],
+      "input": {
+        "regime": "eu261",
+        "distanceBand": "long",
+        "delayBand": "4plus",
+        "passengers": "2"
+      },
+      "expected": {
+        "statusCode": "eligible_full",
+        "eligible": true,
+        "basePerPerson": "600",
+        "perPerson": "600",
+        "total": "1200",
+        "agencyFeeSaved": "420"
+      },
+      "derivation": [
+        "EU261 >3,500 km delay >= 4h -> €600 x 2 = €1,200",
+        "35% agency saving = 1200 * 35 / 100 = €420"
+      ]
+    },
+    {
+      "id": "UK261-AGENCY-FEE-HALF-UP-350",
+      "kind": "historical-regression",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "uk261-2021-2026",
+      "sourceRefs": [
+        "IEEE754-exact-ratio-check"
+      ],
+      "input": {
+        "regime": "uk261",
+        "distanceBand": "medium",
+        "delayBand": "4plus",
+        "passengers": "1"
+      },
+      "expected": {
+        "total": "350",
+        "agencyFeeSaved": "123"
+      },
+      "derivation": [
+        "Exact arithmetic: 350 * 35 / 100 = 122.5 -> HALF_UP = 123 (fixes legacy JS float 350 * 0.35 = 122.49999999999999 -> 122)"
+      ]
+    },
+    {
+      "id": "UK261-AGENCY-FEE-HALF-UP-330",
+      "kind": "historical-regression",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "uk261-2021-2026",
+      "sourceRefs": [
+        "IEEE754-exact-ratio-check"
+      ],
+      "input": {
+        "regime": "uk261",
+        "disruption": "cancel",
+        "cancelNotice": "under7",
+        "cancelReroute": "half",
+        "distanceBand": "short",
+        "passengers": "3"
+      },
+      "expected": {
+        "perPerson": "110",
+        "total": "330",
+        "agencyFeeSaved": "116"
+      },
+      "derivation": [
+        "Half short-haul = 220 / 2 = 110; 110 * 3 = 330",
+        "Exact arithmetic: 330 * 35 / 100 = 115.5 -> HALF_UP = 116 (fixes legacy JS float 330 * 0.35 = 115.49999999999999 -> 115)"
+      ]
+    }
+  ],
+  "r230Probes": {
+    "amount": {
+      "basis": "UK261-DIST-AMOUNT-001: Whole non-negative great-circle distance in km (0..25000)",
+      "digits": 0,
+      "decimal": ".",
+      "signed": false,
+      "empty": 0,
+      "zero": 0,
+      "max": "25000",
+      "grouped": [
+        "1,500",
+        1500
+      ],
+      "extra": [
+        [
+          "123.45",
+          null
+        ],
+        [
+          "-1",
+          null
+        ],
+        [
+          "25001",
+          null
+        ],
+        [
+          "５５４０",
+          5540
+        ]
+      ]
+    },
+    "fields": {
+      "passengersField": {
+        "basis": "UK261-PAX-FIELD-001: Passenger count must be integer 1..9; invalid retracts payout",
+        "field": "passengers",
+        "outputId": "total",
+        "valid": [
+          "2",
+          1040
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "0",
+            null
+          ],
+          [
+            "10",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "1.5",
+            null
+          ],
+          [
+            "abc",
+            null
+          ],
+          [
+            "9",
+            4680
+          ]
+        ]
+      },
+      "distanceKmField": {
+        "basis": "UK261-DIST-FIELD-001: Invalid distanceKm retracts payout; blank falls back to manual distanceBand",
+        "field": "distanceKm",
+        "outputId": "total",
+        "valid": [
+          "1000",
+          220
+        ],
+        "cases": [
+          [
+            "-1",
+            null
+          ],
+          [
+            "100.5",
+            null
+          ],
+          [
+            "25001",
+            null
+          ],
+          [
+            "abc",
+            null
+          ],
+          [
+            "",
+            520
+          ],
+          [
+            "5000",
+            520
+          ]
+        ]
+      }
+    },
+    "boundaries": {
+      "distance1500Boundary": {
+        "basis": "UK261-DIST-1500: Short-haul vs medium-haul boundary at 1,500 km inclusive",
+        "field": "distanceKm",
+        "outputId": "total",
+        "before": [
+          "1499",
+          220
+        ],
+        "at": [
+          "1500",
+          220
+        ],
+        "after": [
+          "1501",
+          350
+        ]
+      },
+      "distance3500Boundary": {
+        "basis": "UK261-DIST-3500: Medium-haul vs long-haul boundary at 3,500 km inclusive (non-intra-UK/EEA)",
+        "field": "distanceKm",
+        "outputId": "total",
+        "before": [
+          "3499",
+          350
+        ],
+        "at": [
+          "3500",
+          350
+        ],
+        "after": [
+          "3501",
+          520
+        ]
+      },
+      "delayBandLongBoundary": {
+        "basis": "UK261-DELAY-LONG-3H-4H: Long-haul delay tier jump (£0 -> £260 -> £520)",
+        "field": "delayBand",
+        "outputId": "total",
+        "before": [
+          {
+            "distanceKm": "5000",
+            "delayBand": "under3"
+          },
+          0
+        ],
+        "at": [
+          {
+            "distanceKm": "5000",
+            "delayBand": "3to4"
+          },
+          260
+        ],
+        "after": [
+          {
+            "distanceKm": "5000",
+            "delayBand": "4plus"
+          },
+          520
+        ]
+      },
+      "cancelNoticeBoundary": {
+        "basis": "UK261-CANCEL-NOTICE-14D: Cancellation notice 14-day threshold",
+        "field": "cancelNotice",
+        "outputId": "total",
+        "before": [
+          {
+            "disruption": "cancel",
+            "cancelNotice": "under7"
+          },
+          520
+        ],
+        "at": [
+          {
+            "disruption": "cancel",
+            "cancelNotice": "7to13"
+          },
+          520
+        ],
+        "after": [
+          {
+            "disruption": "cancel",
+            "cancelNotice": "14plus"
+          },
+          0
+        ]
+      }
+    }
+  }
+}
